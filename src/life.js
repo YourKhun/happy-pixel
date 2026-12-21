@@ -1,6 +1,130 @@
 'use strict';
 let network=null,routes=[];
-const lights=[],coinFx=[],popFx=[];
+const lights=[],coinFx=[],popFx=[],fwRockets=[],fwSparks=[];
+const FW_PALETTES=[
+ ['#ffd84d','#fff6b8','#ff9d3b'],
+ ['#ff6fae','#ffc2df','#fff5fa'],
+ ['#5ee7ff','#c7f9ff','#ffffff'],
+ ['#b68cff','#e7d6ff','#ff9de2'],
+ ['#ff6b57','#ffd166','#fff6d6']
+];
+let fireworksUntil=0,fwSpawnClock=0,fwNightMix=0,lastFwSfx=0;
+function startFireworks(durationSec=20){
+ fireworksUntil=Math.max(fireworksUntil,Date.now()+durationSec*1000);
+ spawnFireworkRocket(.28);
+ spawnFireworkRocket(.72);
+ fwSpawnClock=.45;
+}
+const fireworksActive=()=>Date.now()<fireworksUntil||fwRockets.length>0||fwSparks.length>0;
+function spawnFireworkRocket(xFrac=null){
+ const lite=(typeof weatherFx!=='undefined'&&!weatherFx)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cap=lite?2:5;
+ if(fwRockets.length>=cap)return;
+ const W=screen.width||360,H=screen.height||240;
+ const fx=xFrac!==null?clamp(xFrac,.12,.88):(.14+Math.random()*.72);
+ const x=W*fx,y=H+4;
+ const ty=H*(.12+Math.random()*.28);
+ const pal=FW_PALETTES[Math.floor(Math.random()*FW_PALETTES.length)];
+ fwRockets.push({x,y,vx:(Math.random()-.5)*14,vy:-(110+Math.random()*45),ty,pal,trail:[]});
+}
+function burstFirework(x,y,pal){
+ const lite=(typeof weatherFx!=='undefined'&&!weatherFx)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const maxPool=lite?40:140;
+ const roll=Math.random();
+ const add=(vx,vy,color,d,sz=2)=>{
+  if(fwSparks.length>=maxPool)fwSparks.shift();
+  fwSparks.push({x,y,vx,vy,c:color,t:0,d,sz});
+ };
+ if(roll<.25){
+  // Pixel heart burst (bold & romantic)
+  const n=lite?12:22;
+  for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2;
+   const hx=16*Math.pow(Math.sin(a),3);
+   const hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+   add(hx*2.9,hy*2.9,i%3===0?pal[2]:pal[0],1.35+Math.random()*.25,3);
+  }
+ }else if(roll<.6){
+  // Double peony
+  const n=lite?14:24;
+  for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2+(Math.random()-.5)*.12;
+   const spd=40+Math.random()*18;
+   add(Math.cos(a)*spd,Math.sin(a)*spd,i%2?pal[0]:pal[1],1.2+Math.random()*.32,3);
+  }
+  const inner=lite?6:12;
+  for(let i=0;i<inner;i++){
+   const a=(i/inner)*Math.PI*2;
+   add(Math.cos(a)*21,Math.sin(a)*21,'#fff9d8',.95+Math.random()*.22,2);
+  }
+ }else{
+  // Classic starburst ring
+  const n=lite?14:24;
+  for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2+(Math.random()-.5)*.1;
+   const spd=34+Math.random()*28;
+   add(Math.cos(a)*spd,Math.sin(a)*spd,pal[i%pal.length],1.15+Math.random()*.35,i%3===0?3:2);
+  }
+ }
+ // Flash center glow
+ add(0,0,'#ffffff',.28,5);
+ const now=Date.now();
+ if(now-lastFwSfx>=180){lastFwSfx=now;if(typeof sfx==='function')sfx('firework')}
+}
+function drawFireworks(dt){
+ const now=Date.now();
+ if(now<fireworksUntil){
+  fwSpawnClock-=dt;
+  if(fwSpawnClock<=0){
+   spawnFireworkRocket();
+   fwSpawnClock=.55+Math.random()*.4;
+  }
+ }
+ for(let i=fwRockets.length-1;i>=0;i--){
+  const r=fwRockets[i];
+  r.trail.push([r.x,r.y]);
+  if(r.trail.length>5)r.trail.shift();
+  r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=18*dt;
+  g.save();
+  for(let k=0;k<r.trail.length;k++){
+   const [tx,ty]=r.trail[k];
+   g.globalAlpha=(k+1)/(r.trail.length+1)*.75;
+   rect(Math.round(tx),Math.round(ty),1,2,'#ffd86b');
+  }
+  g.globalAlpha=1;
+  rect(Math.round(r.x),Math.round(r.y),2,2,'#fff9d6');
+  g.restore();
+  if(r.y<=r.ty||r.vy>=0){
+   burstFirework(r.x,r.y,r.pal);
+   fwRockets.splice(i,1);
+  }
+ }
+ for(let i=fwSparks.length-1;i>=0;i--){
+  const s=fwSparks[i];
+  s.t+=dt;
+  if(s.t>=s.d){fwSparks.splice(i,1);continue}
+  const p=s.t/s.d;
+  if(s.sz===5){
+   g.save();g.globalAlpha=(1-p)*.85;glow(s.x,s.y,68);g.restore();continue;
+  }
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  s.vx*=Math.pow(.36,dt);
+  s.vy=s.vy*Math.pow(.42,dt)+26*dt;
+  const alpha=p<.6?1:(1-p)/.4;
+  const twinkle=(Math.floor(s.t*16+i)%3===0&&p>.42)?alpha*.6:alpha;
+  const sz=p<.5?s.sz:Math.max(1,s.sz-1);
+  const rx=Math.round(s.x),ry=Math.round(s.y);
+  g.save();
+  // Short trailing ember streak
+  g.globalAlpha=clamp(twinkle*.45,0,1);
+  rect(Math.round(rx-s.vx*.045),Math.round(ry-s.vy*.045),Math.max(1,sz-1),Math.max(1,sz-1),s.c);
+  // Crisp outer spark + bright white-gold core
+  g.globalAlpha=clamp(twinkle,0,1);
+  rect(rx,ry,sz,sz,s.c);
+  if(sz>=2&&p<.55)rect(rx,ry,1,1,'#fffef0');
+  g.restore();
+ }
+}
 function spawnCoinFx(x,y,amount,bank=1){
  const el=$('stat0')?.parentElement||$('stat0');
  const r=el?el.getBoundingClientRect():{left:innerWidth*.4,top:24,width:40,height:30};
@@ -86,8 +210,10 @@ function addTraffic(items){
  }
 }
 function finishWorld(){
+ const dt=frameDt||.033;
+ fwNightMix=clamp(fwNightMix+(Date.now()<fireworksUntil?1.5:-1.1)*dt,0,1);
  const hour=state.minute/60;
- const dark=clamp(Math.max((hour-17)/3,(7-hour)/2),0,1);
+ const dark=clamp(Math.max((hour-17)/3,(7-hour)/2,fwNightMix*.72),0,1);
  const warm=clamp(1-Math.abs(hour-17.7)/1.8,0,1);
  if(warm)rect(0,0,screen.width,screen.height,'rgba(255,125,49,'+warm*.24+')');
  if(dark){
@@ -180,6 +306,7 @@ function finishWorld(){
    rect(sx,sy,big?2:1,big?2:1,big?'#ffffff':'#e4f4ff');
   }
  }
+ if(fireworksActive())drawFireworks(dt);
  if(!mode&&!pending)for(const {x,y,type,bank} of bubbles){
   if(type==='balloon')continue;
   const full=type==='collect'&&bank>=MAX_COIN_HOURS;

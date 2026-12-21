@@ -749,7 +749,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="shade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <input type="file" id="import" accept=".json" hidden>
 <script id="gift" type="application/json">{}</script>
-<script id="letters" type="application/json">[{"id":"surat-1","judul":"Untuk kamu","tanggal":"Hari pertama","isi":"Untuk kamu,\n\nKalau aku bisa membangun satu kota dari nol, hal pertama yang kucari tetap rumah di sebelahmu.\n\nDi sini, kamu boleh jadi apa saja. Hari ini, jadi wali kota dulu, ya? ♡"},{"id":"surat-natal-2026","judul":"Selamat Natal ♡","tanggal":"25 Desember 2026","isi":"Winter is coming !!!"}]</script>
+<script id="letters" type="application/json">[{"id":"surat-1","judul":"Untuk kamu","tanggal":"Hari pertama","isi":"Untuk kamu,\n\nKalau aku bisa membangun satu kota dari nol, hal pertama yang kucari tetap rumah di sebelahmu.\n\nDi sini, kamu boleh jadi apa saja. Hari ini, jadi wali kota dulu, ya? ♡"},{"id":"surat-natal-2026","mulai":"2026-12-25","judul":"Selamat Natal ♡","tanggal":"25 Desember 2026","isi64":"SGFwcHkgTmF0YWwgaW5pIGFrdSBidWF0IGV2ZW50bnlhIHVudHVrIGRpIGdhbWUgYWphIHlhaCB4aXhpeGl4aQ=="},{"id":"surat-tahun-baru-2027","mulai":"2027-01-01","judul":"Selamat Tahun Baru 2027 ♡","tanggal":"1 Januari 2027","isi64":"U2VsYW1hdCB0YWh1biBiYXJ1IHlhIFBhbWVsYSBzYXlhbmdrdXUgPC8zIEhFSEVIRUhFLiBTZW1vZ2EgZGkgdGFodW4gMjAyNyBpbmkgc2VtdWEgbGFuY2FyIGRhbiBzZW11YSBoYXJhcGFuIGRpa2FidWxrYW4uLiBBQU1JSU5OTk4gISBzZW1vZ2EgbWFraW4gc3VrYWEgc2FtYSBnYW1lbnlhIHlhYSBzYXlhbmdrdXUuIEhBUFBZIE5FVyBZRUFBUkhISEhISFNTU1M="}]</script>
 <script>
 'use strict';
 const types = {
@@ -1170,6 +1170,7 @@ function toggleWeatherFx(){
 function gameCalendarDate(){
  if(seasonDateOverride)return new Date(seasonDateOverride);
  const now=typeof trustedNow==='function'?trustedNow():Date.now();
+ if(typeof serverTimeReady==='boolean'&&serverTimeReady)return new Date(now);
  const floor=(typeof state!=='undefined'&&state?.maxTime)||0;
  return new Date(Math.max(now,floor));
 }
@@ -1182,9 +1183,13 @@ const isSnow=()=>activeSeason()==='snow';
 function activeEvent(){
  const d=gameCalendarDate(),m=d.getMonth()+1,day=d.getDate();
  if(m===12&&day>=20&&day<=28)return {id:'natal-'+d.getFullYear(),kind:'natal',year:d.getFullYear(),name:'Natal'};
+ if(m===1&&day>=1&&day<=3)return {id:'newyear-'+d.getFullYear(),kind:'newyear',year:d.getFullYear(),name:'Tahun Baru'};
  return null;
 }
 const isChristmas=()=>activeEvent()?.kind==='natal';
+const isNewYear=()=>activeEvent()?.kind==='newyear';
+const isNewYearDay=(d=gameCalendarDate())=>d.getMonth()===0&&d.getDate()===1;
+let NEW_YEAR_DIALOG_DELAY=4200,newYearDialogTimer=0;
 function christmasTreeClaimed(year,s=state){
  return !!(s?.christmasTree?.[String(year)]||(Array.isArray(s?.claimed)&&s.claimed.includes('natal-'+year)));
 }
@@ -1200,15 +1205,17 @@ function updateEventBadge(){
  const ev=activeEvent();
  const done=state.tutorial==='done'&&!storageBlocked;
  const unclaimedNatal=done&&ev?.kind==='natal'&&!christmasTreeClaimed(ev.year,state);
+ const unclaimedNewYear=done&&ev?.kind==='newyear'&&!hasClaimed(ev.id);
+ const nyReplay=done&&ev?.kind==='newyear'&&isNewYearDay()&&hasClaimed(ev.id);
  const freeHall=done&&activeCount(state,'hall')===0;
  const pendingYr=done&&typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
- const showBtn=unclaimedNatal||freeHall||!!pendingYr;
+ const showBtn=unclaimedNatal||unclaimedNewYear||freeHall||!!pendingYr||nyReplay;
  el.hidden=!showBtn;
  if(!showBtn)return;
- const act=unclaimedNatal?'natal':freeHall?'placeHall':'placeXmasTree';
- const pic=unclaimedNatal||!freeHall?'gift':'hall';
- const label=unclaimedNatal?'Hadiah Natal!':freeHall?'Kantor Wali Kota · Gratis':'Pasang Pohon Natal '+pendingYr;
- const dot=unclaimedNatal||freeHall;
+ const act=unclaimedNatal?'natal':unclaimedNewYear?'newyear':freeHall?'placeHall':pendingYr?'placeXmasTree':'newyear';
+ const pic=unclaimedNatal?'gift':unclaimedNewYear?'firework':freeHall?'hall':pendingYr?'gift':'firework';
+ const label=unclaimedNatal?'Hadiah Natal!':unclaimedNewYear?'Tahun Baru '+ev.year+'!':freeHall?'Kantor Wali Kota · Gratis':pendingYr?'Pasang Pohon Natal '+pendingYr:'Kembang Api 🎆';
+ const dot=unclaimedNatal||unclaimedNewYear||freeHall;
  const sig=act+':'+label;
  if(el.dataset.label===sig)return;
  el.dataset.label=sig;
@@ -1257,6 +1264,69 @@ function placeChristmasTree(){
  if(!yr){closeDialog();return}
  closeDialog();choose('xmas_tree');
  toast('Pasang Pohon Natal '+yr+' (gratis) di tepi jalan.');
+}
+function openNewYearEvent(){
+ const ev=activeEvent();
+ if(!ev||ev.kind!=='newyear'){toast('Event Tahun Baru aktif tanggal 1–3 Januari.');return}
+ clearTimeout(newYearDialogTimer);newYearDialogTimer=0;
+ closeDialog();choose(null);
+ const claimed=hasClaimed(ev.id);
+ const mayor=esc(state.mayor||'Wali Kota');
+ const cityName=esc(state.name||GAME_TITLE);
+ const msg=claimed?
+  'Selamat Tahun Baru '+ev.year+', '+mayor+'! Hadiah tahun barumu sudah diterima. Kamu tetap bisa menyalakan pertunjukan kembang api di langit '+cityName+' kapan saja. Cek juga menu <b>Surat</b> ya ♡':
+  'Selamat Tahun Baru '+ev.year+', '+mayor+'! Langit '+cityName+' menyala dengan kembang api untukmu. Ambil hadiah Tahun Baru '+ev.year+': <b>+500 koin</b> (1× per tahun) dan cek pesan spesial di menu <b>Surat</b> ya ♡';
+ const leftBtn=claimed?btn('close','Tutup'):btn('replayFireworks','Kembang Api');
+ const rightBtn=claimed?btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api','primary'):btn('claimNewYear',art('firework',22)+'Ambil +500 koin','primary');
+ panel='newyear';
+ $('shade').classList.add('presidentDialog');
+ $('shade').hidden=false;
+ $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><small>Tahun Baru '+ev.year+'</small></div>'+
+  '<h2 id="dialogTitle">Selamat Tahun Baru '+ev.year+'!</h2><p>'+msg+'</p></div></div>'+
+  '<div class="presidentActions">'+leftBtn+rightBtn+'</div>';
+}
+function claimNewYearGift(){
+ const ev=activeEvent();
+ if(!ev||ev.kind!=='newyear'){toast('Hadiah Tahun Baru hanya tersedia tanggal 1–3 Januari.');return}
+ if(hasClaimed(ev.id)){openNewYearEvent();return}
+ markClaimed(ev.id);
+ state.money+=500;
+ historyList=[];
+ changed();
+ if(typeof sfx==='function')sfx('newyear');else ding(true);
+ celebrate();
+ if(typeof startFireworks==='function')startFireworks(18);
+ toast('Hadiah Tahun Baru '+ev.year+' +500 koin diterima! 🎆');
+ openNewYearEvent();
+}
+function replayNewYearFireworks(){
+ clearTimeout(newYearDialogTimer);newYearDialogTimer=0;
+ closeDialog();choose(null);
+ if(typeof startFireworks==='function')startFireworks(20);
+ if(typeof sfx==='function')sfx('newyear');else ding(true);
+ toast('🎆 Kembang api Tahun Baru menyala di langit kotamu!');
+}
+function triggerNewYearCelebration(year){
+ markClaimed('newyear-show-'+year);
+ save();
+ if(typeof startFireworks==='function')startFireworks(22);
+ if(typeof sfx==='function')sfx('newyear');else ding(true);
+ toast('🎆 Selamat Tahun Baru '+year+'! Cek juga menu Surat ♡');
+ hud();
+ clearTimeout(newYearDialogTimer);
+ newYearDialogTimer=setTimeout(()=>{
+  if(!panel&&!pending&&!mode&&!loadingOpen()&&activeEvent()?.kind==='newyear')openNewYearEvent();
+ },NEW_YEAR_DIALOG_DELAY);
+}
+function checkLiveEvents(force=false){
+ const ev=activeEvent();
+ const willCelebrate=loaded&&!storageBlocked&&!loadingOpen()&&state.tutorial==='done'&&
+  ev?.kind==='newyear'&&isNewYearDay()&&!hasClaimed('newyear-show-'+ev.year)&&
+  !pending&&panel!=='offline'&&panel!=='president';
+ if(typeof checkScheduledLetters==='function')checkScheduledLetters(willCelebrate);
+ updateEventBadge();
+ if(willCelebrate)triggerNewYearCelebration(ev.year);
 }
 
 </script>
@@ -1554,6 +1624,18 @@ function sfx(kind,opts={}){
   }
   case 'upgrade':
    [523,659,784,988,1046].forEach((f,i)=>tone(f,t+i*.05,.18,.046,i%2?'sine':'triangle',null,sfxGain,.005));
+   break;
+  case 'firework':
+   // Soft airy launch pop + warm sparkling crackle
+   tone(160,t,.09,.042,'sine',68,sfxGain,.005);
+   noisePop(t,.11,.05,1900,'bandpass',sfxGain);
+   tone(1319+Math.random()*360,t+.03,.11,.026,'sine',null,sfxGain,.004);
+   tone(1760+Math.random()*440,t+.075,.14,.022,'triangle',null,sfxGain,.004);
+   break;
+  case 'newyear':
+   [523,659,784,988,1175,1046].forEach((f,i)=>tone(f,t+i*.065,.28,.052,i%2?'sine':'triangle',null,sfxGain,.006));
+   noisePop(t+.08,.12,.042,2100,'bandpass',sfxGain);
+   tone(1568,t+.4,.36,.032,'sine',null,sfxGain,.01);
    break;
   case 'win':
    [523,659,784,1046].forEach((f,i)=>tone(f,t+i*.08,.24,.055,'triangle',null,sfxGain,.006));
@@ -2581,11 +2663,16 @@ function tile(x,y){
  }
  return {x,y,t,b,occ,l,w,floor:groundCache.get(id),pic};
 }
-let hits=[],bubbles=[],cachedSeason='';
+let hits=[],bubbles=[],cachedSeason='',cachedEvent='';
 function render(pilot=false){
  const curSeason=typeof activeSeason==='function'?activeSeason():'normal';
+ const curEv=typeof activeEvent==='function'?(activeEvent()?.kind||''):'';
  if(curSeason!==cachedSeason){
-  cachedSeason=curSeason;groundCache.clear();objCache.clear();
+  cachedSeason=curSeason;groundCache.clear();objCache.clear();previewSprite=null;
+  if(typeof icons==='object')delete icons.president;
+ }
+ if(curEv!==cachedEvent){
+  cachedEvent=curEv;
   if(typeof icons==='object')delete icons.president;
  }
  drawOn(screen);rect(0,0,screen.width,screen.height,curSeason==='snow'?'#dff0fa':'#99d969');
@@ -2788,7 +2875,131 @@ function render(pilot=false){
 <script>
 'use strict';
 let network=null,routes=[];
-const lights=[],coinFx=[],popFx=[];
+const lights=[],coinFx=[],popFx=[],fwRockets=[],fwSparks=[];
+const FW_PALETTES=[
+ ['#ffd84d','#fff6b8','#ff9d3b'],
+ ['#ff6fae','#ffc2df','#fff5fa'],
+ ['#5ee7ff','#c7f9ff','#ffffff'],
+ ['#b68cff','#e7d6ff','#ff9de2'],
+ ['#ff6b57','#ffd166','#fff6d6']
+];
+let fireworksUntil=0,fwSpawnClock=0,fwNightMix=0,lastFwSfx=0;
+function startFireworks(durationSec=20){
+ fireworksUntil=Math.max(fireworksUntil,Date.now()+durationSec*1000);
+ spawnFireworkRocket(.28);
+ spawnFireworkRocket(.72);
+ fwSpawnClock=.45;
+}
+const fireworksActive=()=>Date.now()<fireworksUntil||fwRockets.length>0||fwSparks.length>0;
+function spawnFireworkRocket(xFrac=null){
+ const lite=(typeof weatherFx!=='undefined'&&!weatherFx)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cap=lite?2:5;
+ if(fwRockets.length>=cap)return;
+ const W=screen.width||360,H=screen.height||240;
+ const fx=xFrac!==null?clamp(xFrac,.12,.88):(.14+Math.random()*.72);
+ const x=W*fx,y=H+4;
+ const ty=H*(.12+Math.random()*.28);
+ const pal=FW_PALETTES[Math.floor(Math.random()*FW_PALETTES.length)];
+ fwRockets.push({x,y,vx:(Math.random()-.5)*14,vy:-(110+Math.random()*45),ty,pal,trail:[]});
+}
+function burstFirework(x,y,pal){
+ const lite=(typeof weatherFx!=='undefined'&&!weatherFx)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const maxPool=lite?40:140;
+ const roll=Math.random();
+ const add=(vx,vy,color,d,sz=2)=>{
+  if(fwSparks.length>=maxPool)fwSparks.shift();
+  fwSparks.push({x,y,vx,vy,c:color,t:0,d,sz});
+ };
+ if(roll<.25){
+  // Pixel heart burst (bold & romantic)
+  const n=lite?12:22;
+  for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2;
+   const hx=16*Math.pow(Math.sin(a),3);
+   const hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+   add(hx*2.9,hy*2.9,i%3===0?pal[2]:pal[0],1.35+Math.random()*.25,3);
+  }
+ }else if(roll<.6){
+  // Double peony
+  const n=lite?14:24;
+  for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2+(Math.random()-.5)*.12;
+   const spd=40+Math.random()*18;
+   add(Math.cos(a)*spd,Math.sin(a)*spd,i%2?pal[0]:pal[1],1.2+Math.random()*.32,3);
+  }
+  const inner=lite?6:12;
+  for(let i=0;i<inner;i++){
+   const a=(i/inner)*Math.PI*2;
+   add(Math.cos(a)*21,Math.sin(a)*21,'#fff9d8',.95+Math.random()*.22,2);
+  }
+ }else{
+  // Classic starburst ring
+  const n=lite?14:24;
+  for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2+(Math.random()-.5)*.1;
+   const spd=34+Math.random()*28;
+   add(Math.cos(a)*spd,Math.sin(a)*spd,pal[i%pal.length],1.15+Math.random()*.35,i%3===0?3:2);
+  }
+ }
+ // Flash center glow
+ add(0,0,'#ffffff',.28,5);
+ const now=Date.now();
+ if(now-lastFwSfx>=180){lastFwSfx=now;if(typeof sfx==='function')sfx('firework')}
+}
+function drawFireworks(dt){
+ const now=Date.now();
+ if(now<fireworksUntil){
+  fwSpawnClock-=dt;
+  if(fwSpawnClock<=0){
+   spawnFireworkRocket();
+   fwSpawnClock=.55+Math.random()*.4;
+  }
+ }
+ for(let i=fwRockets.length-1;i>=0;i--){
+  const r=fwRockets[i];
+  r.trail.push([r.x,r.y]);
+  if(r.trail.length>5)r.trail.shift();
+  r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=18*dt;
+  g.save();
+  for(let k=0;k<r.trail.length;k++){
+   const [tx,ty]=r.trail[k];
+   g.globalAlpha=(k+1)/(r.trail.length+1)*.75;
+   rect(Math.round(tx),Math.round(ty),1,2,'#ffd86b');
+  }
+  g.globalAlpha=1;
+  rect(Math.round(r.x),Math.round(r.y),2,2,'#fff9d6');
+  g.restore();
+  if(r.y<=r.ty||r.vy>=0){
+   burstFirework(r.x,r.y,r.pal);
+   fwRockets.splice(i,1);
+  }
+ }
+ for(let i=fwSparks.length-1;i>=0;i--){
+  const s=fwSparks[i];
+  s.t+=dt;
+  if(s.t>=s.d){fwSparks.splice(i,1);continue}
+  const p=s.t/s.d;
+  if(s.sz===5){
+   g.save();g.globalAlpha=(1-p)*.85;glow(s.x,s.y,68);g.restore();continue;
+  }
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  s.vx*=Math.pow(.36,dt);
+  s.vy=s.vy*Math.pow(.42,dt)+26*dt;
+  const alpha=p<.6?1:(1-p)/.4;
+  const twinkle=(Math.floor(s.t*16+i)%3===0&&p>.42)?alpha*.6:alpha;
+  const sz=p<.5?s.sz:Math.max(1,s.sz-1);
+  const rx=Math.round(s.x),ry=Math.round(s.y);
+  g.save();
+  // Short trailing ember streak
+  g.globalAlpha=clamp(twinkle*.45,0,1);
+  rect(Math.round(rx-s.vx*.045),Math.round(ry-s.vy*.045),Math.max(1,sz-1),Math.max(1,sz-1),s.c);
+  // Crisp outer spark + bright white-gold core
+  g.globalAlpha=clamp(twinkle,0,1);
+  rect(rx,ry,sz,sz,s.c);
+  if(sz>=2&&p<.55)rect(rx,ry,1,1,'#fffef0');
+  g.restore();
+ }
+}
 function spawnCoinFx(x,y,amount,bank=1){
  const el=$('stat0')?.parentElement||$('stat0');
  const r=el?el.getBoundingClientRect():{left:innerWidth*.4,top:24,width:40,height:30};
@@ -2874,8 +3085,10 @@ function addTraffic(items){
  }
 }
 function finishWorld(){
+ const dt=frameDt||.033;
+ fwNightMix=clamp(fwNightMix+(Date.now()<fireworksUntil?1.5:-1.1)*dt,0,1);
  const hour=state.minute/60;
- const dark=clamp(Math.max((hour-17)/3,(7-hour)/2),0,1);
+ const dark=clamp(Math.max((hour-17)/3,(7-hour)/2,fwNightMix*.72),0,1);
  const warm=clamp(1-Math.abs(hour-17.7)/1.8,0,1);
  if(warm)rect(0,0,screen.width,screen.height,'rgba(255,125,49,'+warm*.24+')');
  if(dark){
@@ -2968,6 +3181,7 @@ function finishWorld(){
    rect(sx,sy,big?2:1,big?2:1,big?'#ffffff':'#e4f4ff');
   }
  }
+ if(fireworksActive())drawFireworks(dt);
  if(!mode&&!pending)for(const {x,y,type,bank} of bubbles){
   if(type==='balloon')continue;
   const full=type==='collect'&&bank>=MAX_COIN_HOURS;
@@ -3264,6 +3478,18 @@ function iconCanvas(id){
    oval(16,11,6,7,brown);oval(16,11,4,5,'#f7e6c4');rect(9,13,14,15,'#ffdf78');
    framed(8,13,16,14,'#f0b33a');rect(10,15,12,10,'#ffdb63');
    oval(16,19,2,2,brown);rect(15,20,2,4,brown);break;
+  case 'firework':
+   // Crisp 32x32 festive pixel firework starburst
+   line(16,16,16,3,brown,4);line(16,16,16,3,gold,2);
+   line(16,16,28,7,brown,4);line(16,16,28,7,'#ff7eb6',2);
+   line(16,16,29,18,brown,4);line(16,16,29,18,'#6ee7ff',2);
+   line(16,16,23,28,brown,4);line(16,16,23,28,gold,2);
+   line(16,16,8,27,brown,4);line(16,16,8,27,'#ff7eb6',2);
+   line(16,16,3,16,brown,4);line(16,16,3,16,'#6ee7ff',2);
+   line(16,16,6,6,brown,4);line(16,16,6,6,gold,2);
+   rect(15,2,2,2,'#fff9d6');rect(27,5,2,2,'#fff9d6');rect(28,17,2,2,'#fff9d6');
+   rect(2,15,2,2,'#fff9d6');rect(5,5,2,2,'#fff9d6');
+   oval(16,16,5,5,brown);oval(16,16,4,4,gold);oval(16,16,2,2,'#fffbe6');break;
   case 'center':
    arch(16,16,10,white);oval(16,16,4,4,'#db514c');
    for(let i of [2,23]){rect(15,i,3,7,brown);rect(i,15,7,3,brown)}break;
@@ -3358,7 +3584,7 @@ function show(title,id,html){
  $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="Tutup" data-do="close">×</button></div><div class="body">'+html+'</div>';
 }
 function closeDialog(){
- if(panel==='president'||panel==='natal')$('shade').classList.remove('presidentDialog');
+ if(panel==='president'||panel==='natal'||panel==='newyear')$('shade').classList.remove('presidentDialog');
  if(pending){
   pending=null;cursor=null;stroke=[];
   $('shade').classList.remove('review');
@@ -3542,6 +3768,7 @@ function settings(){
  show('Pengaturan','gear','<small>Happy Pixel '+ver+' · Hari '+state.day+' · <span id="saveStatus">'+saveStatus()+'</span></small>'+
  (typeof installPrompt!=='undefined'&&installPrompt?btn('installPWA','Pasang di layar utama','wide primary'):'')+
  (typeof isChristmas==='function'&&isChristmas()?btn('natal',art('gift',24)+'Event Natal','wide primary'):'')+
+ (typeof isNewYear==='function'&&isNewYear()?btn('newyear',art('firework',24)+'Event Tahun Baru','wide primary'):'')+
  btn('president',art('president',28)+'Panduan Presiden','wide')+
  btn('personal','Ubah profil','wide primary')+
  btn('music','Musik latar: '+(music?'Aktif':'Nonaktif'),'wide')+
@@ -3569,12 +3796,12 @@ function personalize(){
 </script>
 <script>
 'use strict';
-const APP_VERSION='v6.3';
+const APP_VERSION='v6.4';
 const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
 const LETTERS_CACHE_KEY='happy-pixel.letters';
-let letters=[],installPrompt=null,swReg=null,reloadingForUpdate=false,letterSyncTimer=0;
+let letters=[],installPrompt=null,swReg=null,reloadingForUpdate=false,letterSyncTimer=0,announcedLetterIds=null;
 let serverOffset=0,serverTimeReady=false;
 
 function trustedNow(){
@@ -3673,20 +3900,49 @@ function claimOfflineReward(){
  closeDialog();changed();ding(true);celebrate();
  toast('+'+fmt(gain)+' koin offline diterima!');
  if(state.tutorial==='active')resumeGuide();
+ else if(typeof checkLiveEvents==='function')checkLiveEvents(true);
 }
 
+function decodeBase64Utf8(b64){
+ if(typeof b64!=='string')return '';
+ try{
+  const clean=b64.replace(/\s+/g,'').replaceAll('-','+').replaceAll('_','/');
+  const bin=atob(clean);
+  const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  return new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+ }catch{return ''}
+}
+function parseUnlockMs(str){
+ if(typeof str!=='string')return 0;
+ const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$/.exec(str.trim());
+ if(!m)return 0;
+ const y=+m[1],mo=+m[2],d=+m[3],H=m[4]?+m[4]:0,Mi=m[5]?+m[5]:0;
+ if(mo<1||mo>12||d<1||d>31||H<0||H>23||Mi<0||Mi>59)return 0;
+ return new Date(y,mo-1,d,H,Mi,0,0).getTime();
+}
+function isLetterUnlocked(l){
+ if(!l?.mulai)return true;
+ const t=parseUnlockMs(l.mulai);
+ if(!t)return true;
+ const now=typeof gameCalendarDate==='function'?gameCalendarDate().getTime():trustedNow();
+ return now>=t;
+}
 function normalizeLetters(list){
  if(!Array.isArray(list))return [];
  const out=[],seen=new Set();
  for(const item of list){
   if(!item||typeof item!=='object')continue;
   const id=typeof item.id==='string'?item.id.trim():'';
-  const isi=typeof item.isi==='string'?item.isi.trim():'';
-  if(!id||id.length>80||!isi||isi.length>4000||seen.has(id))continue;
+  const rawIsi=typeof item.isi==='string'&&item.isi.trim()?item.isi.trim():
+   (typeof item.isi64==='string'?decodeBase64Utf8(item.isi64).trim():'');
+  if(!id||id.length>80||!rawIsi||rawIsi.length>4000||seen.has(id))continue;
   seen.add(id);
   const judul=typeof item.judul==='string'&&item.judul.trim()?item.judul.trim().slice(0,80):'Surat untukmu';
   const tanggal=typeof item.tanggal==='string'?item.tanggal.trim().slice(0,60):'';
-  out.push({id,judul,tanggal,isi});
+  const mulai=typeof item.mulai==='string'&&parseUnlockMs(item.mulai)>0?item.mulai.trim():'';
+  const entry={id,judul,tanggal,isi:rawIsi};
+  if(mulai)entry.mulai=mulai;
+  out.push(entry);
  }
  return out;
 }
@@ -3700,7 +3956,33 @@ function initLetters(){
 }
 function allLetters(){
  if(!letters.length)initLetters();
- return letters;
+ const open=letters.filter(isLetterUnlocked);
+ return open.length?open:[letters[0]];
+}
+function initScheduledLetters(){
+ announcedLetterIds=new Set(allLetters().map(l=>l.id));
+}
+function checkScheduledLetters(silent=false){
+ if(announcedLetterIds===null){initScheduledLetters();return false}
+ const open=allLetters();
+ const read=new Set(state.readLetters||[]);
+ let freshUnread=false,changedAny=false;
+ for(const l of open){
+  if(!announcedLetterIds.has(l.id)){
+   announcedLetterIds.add(l.id);
+   changedAny=true;
+   if(!read.has(l.id))freshUnread=true;
+  }
+ }
+ if(changedAny){
+  state.read=unreadLetters().length===0;
+  hud();
+  if(panel==='mail')openMail();
+  if(!silent&&freshUnread){
+   toast('Ada surat baru di menu Surat ♡');ding(true);
+  }
+ }
+ return freshUnread;
 }
 function unreadLetters(){
  const read=new Set(state.readLetters||[]);
@@ -3728,6 +4010,9 @@ async function syncLetters(silent=false){
   try{localStorage.setItem(LETTERS_CACHE_KEY,JSON.stringify(letters))}catch{}
   const nowUnread=unreadLetters();
   const hasBrandNew=nowUnread.some(l=>!beforeIds.has(l.id)||!beforeUnread.has(l.id));
+  if(announcedLetterIds!==null){
+   for(const l of allLetters())announcedLetterIds.add(l.id);
+  }
   if(loaded){
    state.read=nowUnread.length===0;
    hud();
@@ -3765,6 +4050,17 @@ function openMail(activeId){
     giftBox='<div class="note"><small>HADIAH SUDAH DIKLAIM</small><p>Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.</p>'+btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+yr,'primary wide')+'</div>';
    }else if(claimed){
     giftBox='<div class="note"><small>Hadiah Pohon Natal '+yr+' sudah diklaim ♡</small></div>';
+   }
+  }
+ }else if(current.id.startsWith('surat-tahun-baru-')&&state.tutorial==='done'&&!storageBlocked){
+  const m=/^surat-tahun-baru-(\d{4})$/.exec(current.id);
+  const ev=typeof activeEvent==='function'?activeEvent():null;
+  const yr=m?Number(m[1]):(ev?.kind==='newyear'?ev.year:0);
+  if(yr&&ev?.kind==='newyear'&&ev.year===yr){
+   if(!hasClaimed(ev.id)){
+    giftBox='<div class="note"><small>HADIAH TAHUN BARU '+yr+'</small><p>Dapatkan <b>+500 koin</b> &amp; pertunjukan kembang api spesial di langit kotamu!</p>'+btn('claimNewYear',art('firework',22)+'Ambil +500 koin &amp; Kembang Api','primary wide')+'</div>';
+   }else{
+    giftBox='<div class="note"><small>Hadiah Tahun Baru '+yr+' sudah diklaim ♡</small>'+btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api '+yr,'primary wide')+'</div>';
    }
   }
  }
@@ -4002,6 +4298,7 @@ function installAutosave(){
     save();
     if(!panel&&!loadingOpen())openOfflineReward();
    }
+   if(typeof checkLiveEvents==='function')checkLiveEvents(true);
   }
  });
  document.addEventListener('freeze',save);
@@ -4250,6 +4547,9 @@ function handle(action){
   case 'happiness':sfx('tap');openHappiness();break;
   case 'natal':sfx('tap');openChristmasEvent();break;
   case 'claimNatal':claimChristmasGift();break;
+  case 'newyear':sfx('tap');openNewYearEvent();break;
+  case 'claimNewYear':claimNewYearGift();break;
+  case 'replayFireworks':replayNewYearFireworks();break;
   case 'placeXmasTree':sfx('tap');placeChristmasTree();break;
   case 'placeHall':{
    if(activeCount(state,'hall')>=1){sfx('error');closeDialog();toast('Kantor Wali Kota sudah berdiri');return}
@@ -4355,6 +4655,7 @@ function handle(action){
   case 'close':{
    const was=panel;sfx('close');closeDialog();
    if(was!=='offline'&&was!=='president'&&state.offlineReward&&!storageBlocked)openOfflineReward();
+   else if(!panel&&typeof checkLiveEvents==='function')checkLiveEvents(true);
    break
   }
  }
@@ -4457,11 +4758,15 @@ $('import').onchange=async e=>{
  e.target.value=''
 };
 
-let prevFrame=0;
+let prevFrame=0,lastEventTick=0;
 function frame(now){
  requestAnimationFrame(frame);
  if(document.hidden||now-prevFrame<32)return;
  const dt=prevFrame?Math.min(.2,(now-prevFrame)/1000):0;prevFrame=now;frameDt=dt||.033;
+ if(loaded&&now-lastEventTick>=1000){
+  lastEventTick=now;
+  if(typeof checkLiveEvents==='function')checkLiveEvents(false);
+ }
  if(!paused&&!panel&&!loadingOpen()){
   time+=dt*Math.min(speed,2);simClock+=dt*speed;
   if(simClock>=1){
@@ -4479,6 +4784,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const done=()=>{
    if(splash)splash.style.pointerEvents='none';
    if(!$('toast').hidden){clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,2600)}
+   if(typeof checkLiveEvents==='function')checkLiveEvents(true);
   };
   const mo=new MutationObserver(()=>{if(!splash.isConnected||splash.style.opacity==='0'){mo.disconnect();done()}});
   mo.observe(splash,{attributes:true,attributeFilter:['style']});
@@ -4490,12 +4796,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
  document.body.inert=true;
  const migrated=await loadState();
  if(typeof initSeasonPrefs==='function')initSeasonPrefs();
- initPWA();initHUD();fit();installAutosave();requestAnimationFrame(frame);
+ initPWA();initHUD();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
  if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));
  else if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else resumeGuide();
+ if(!splash&&typeof checkLiveEvents==='function')checkLiveEvents(true);
  if(gift.broken)toast('Link hadiah tidak lengkap. Minta link utuh dari pengirim.');
 });
 
@@ -4509,8 +4816,20 @@ function presidentPortrait(){
  return imageOf(56,56,0,0,()=>{
   const outline='#382535',hair='#51414a',skin='#ffcb91',shade='#d98759',blush='#f28c6d';
   const cream='#fff5d8',navy='#293451',blue='#414f74',red='#f54b42';
-  rect(0,0,56,56,'#84d8ef');rect(0,14,56,27,'#a7e5ed');
-  rect(36,12,20,5,'#fff9db');rect(41,9,8,5,'#fff9db');rect(49,11,4,3,'#fff9db');
+  const ny=typeof isNewYear==='function'&&isNewYear();
+  if(ny){
+   rect(0,0,56,56,'#25305a');rect(0,14,56,27,'#37467a');
+   // Festive pixel firework bursts in the night sky
+   for(const [fx,fy,c] of [[12,10,'#ffd84d'],[44,9,'#ff7eb6'],[48,21,'#6ee7ff']]){
+    dot(fx,fy,'#fff9db');
+    rect(fx-3,fy,2,1,c);rect(fx+2,fy,2,1,c);rect(fx,fy-3,1,2,c);rect(fx,fy+2,1,2,c);
+    dot(fx-2,fy-2,c);dot(fx+2,fy-2,c);dot(fx-2,fy+2,c);dot(fx+2,fy+2,c);
+   }
+   for(const [sx,sy] of [[28,5],[34,13],[22,8],[8,20],[52,15]])dot(sx,sy,'#fff9db');
+  }else{
+   rect(0,0,56,56,'#84d8ef');rect(0,14,56,27,'#a7e5ed');
+   rect(36,12,20,5,'#fff9db');rect(41,9,8,5,'#fff9db');rect(49,11,4,3,'#fff9db');
+  }
   for(let x=0;x<56;x+=2){
    rect(x,29+Math.round(Math.sin(x*.19)*3),2,29,'#69bda9');
    rect(x,35+Math.round(Math.sin(x*.24)*2),2,28,'#40957d');

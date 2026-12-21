@@ -4,7 +4,7 @@ const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
 const LETTERS_CACHE_KEY='happy-pixel.letters';
-let letters=[],installPrompt=null,swReg=null,reloadingForUpdate=false,letterSyncTimer=0;
+let letters=[],installPrompt=null,swReg=null,reloadingForUpdate=false,letterSyncTimer=0,announcedLetterIds=null;
 let serverOffset=0,serverTimeReady=false;
 
 function trustedNow(){
@@ -103,20 +103,49 @@ function claimOfflineReward(){
  closeDialog();changed();ding(true);celebrate();
  toast('+'+fmt(gain)+' koin offline diterima!');
  if(state.tutorial==='active')resumeGuide();
+ else if(typeof checkLiveEvents==='function')checkLiveEvents(true);
 }
 
+function decodeBase64Utf8(b64){
+ if(typeof b64!=='string')return '';
+ try{
+  const clean=b64.replace(/\s+/g,'').replaceAll('-','+').replaceAll('_','/');
+  const bin=atob(clean);
+  const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  return new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+ }catch{return ''}
+}
+function parseUnlockMs(str){
+ if(typeof str!=='string')return 0;
+ const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$/.exec(str.trim());
+ if(!m)return 0;
+ const y=+m[1],mo=+m[2],d=+m[3],H=m[4]?+m[4]:0,Mi=m[5]?+m[5]:0;
+ if(mo<1||mo>12||d<1||d>31||H<0||H>23||Mi<0||Mi>59)return 0;
+ return new Date(y,mo-1,d,H,Mi,0,0).getTime();
+}
+function isLetterUnlocked(l){
+ if(!l?.mulai)return true;
+ const t=parseUnlockMs(l.mulai);
+ if(!t)return true;
+ const now=typeof gameCalendarDate==='function'?gameCalendarDate().getTime():trustedNow();
+ return now>=t;
+}
 function normalizeLetters(list){
  if(!Array.isArray(list))return [];
  const out=[],seen=new Set();
  for(const item of list){
   if(!item||typeof item!=='object')continue;
   const id=typeof item.id==='string'?item.id.trim():'';
-  const isi=typeof item.isi==='string'?item.isi.trim():'';
-  if(!id||id.length>80||!isi||isi.length>4000||seen.has(id))continue;
+  const rawIsi=typeof item.isi==='string'&&item.isi.trim()?item.isi.trim():
+   (typeof item.isi64==='string'?decodeBase64Utf8(item.isi64).trim():'');
+  if(!id||id.length>80||!rawIsi||rawIsi.length>4000||seen.has(id))continue;
   seen.add(id);
   const judul=typeof item.judul==='string'&&item.judul.trim()?item.judul.trim().slice(0,80):'Surat untukmu';
   const tanggal=typeof item.tanggal==='string'?item.tanggal.trim().slice(0,60):'';
-  out.push({id,judul,tanggal,isi});
+  const mulai=typeof item.mulai==='string'&&parseUnlockMs(item.mulai)>0?item.mulai.trim():'';
+  const entry={id,judul,tanggal,isi:rawIsi};
+  if(mulai)entry.mulai=mulai;
+  out.push(entry);
  }
  return out;
 }
@@ -130,7 +159,33 @@ function initLetters(){
 }
 function allLetters(){
  if(!letters.length)initLetters();
- return letters;
+ const open=letters.filter(isLetterUnlocked);
+ return open.length?open:[letters[0]];
+}
+function initScheduledLetters(){
+ announcedLetterIds=new Set(allLetters().map(l=>l.id));
+}
+function checkScheduledLetters(silent=false){
+ if(announcedLetterIds===null){initScheduledLetters();return false}
+ const open=allLetters();
+ const read=new Set(state.readLetters||[]);
+ let freshUnread=false,changedAny=false;
+ for(const l of open){
+  if(!announcedLetterIds.has(l.id)){
+   announcedLetterIds.add(l.id);
+   changedAny=true;
+   if(!read.has(l.id))freshUnread=true;
+  }
+ }
+ if(changedAny){
+  state.read=unreadLetters().length===0;
+  hud();
+  if(panel==='mail')openMail();
+  if(!silent&&freshUnread){
+   toast('Ada surat baru di menu Surat ♡');ding(true);
+  }
+ }
+ return freshUnread;
 }
 function unreadLetters(){
  const read=new Set(state.readLetters||[]);
@@ -158,6 +213,9 @@ async function syncLetters(silent=false){
   try{localStorage.setItem(LETTERS_CACHE_KEY,JSON.stringify(letters))}catch{}
   const nowUnread=unreadLetters();
   const hasBrandNew=nowUnread.some(l=>!beforeIds.has(l.id)||!beforeUnread.has(l.id));
+  if(announcedLetterIds!==null){
+   for(const l of allLetters())announcedLetterIds.add(l.id);
+  }
   if(loaded){
    state.read=nowUnread.length===0;
    hud();
@@ -195,6 +253,17 @@ function openMail(activeId){
     giftBox='<div class="note"><small>HADIAH SUDAH DIKLAIM</small><p>Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.</p>'+btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+yr,'primary wide')+'</div>';
    }else if(claimed){
     giftBox='<div class="note"><small>Hadiah Pohon Natal '+yr+' sudah diklaim ♡</small></div>';
+   }
+  }
+ }else if(current.id.startsWith('surat-tahun-baru-')&&state.tutorial==='done'&&!storageBlocked){
+  const m=/^surat-tahun-baru-(\d{4})$/.exec(current.id);
+  const ev=typeof activeEvent==='function'?activeEvent():null;
+  const yr=m?Number(m[1]):(ev?.kind==='newyear'?ev.year:0);
+  if(yr&&ev?.kind==='newyear'&&ev.year===yr){
+   if(!hasClaimed(ev.id)){
+    giftBox='<div class="note"><small>HADIAH TAHUN BARU '+yr+'</small><p>Dapatkan <b>+500 koin</b> &amp; pertunjukan kembang api spesial di langit kotamu!</p>'+btn('claimNewYear',art('firework',22)+'Ambil +500 koin &amp; Kembang Api','primary wide')+'</div>';
+   }else{
+    giftBox='<div class="note"><small>Hadiah Tahun Baru '+yr+' sudah diklaim ♡</small>'+btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api '+yr,'primary wide')+'</div>';
    }
   }
  }

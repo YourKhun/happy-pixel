@@ -237,6 +237,9 @@ function handle(action){
   case 'happiness':sfx('tap');openHappiness();break;
   case 'natal':sfx('tap');openChristmasEvent();break;
   case 'claimNatal':claimChristmasGift();break;
+  case 'newyear':sfx('tap');openNewYearEvent();break;
+  case 'claimNewYear':claimNewYearGift();break;
+  case 'replayFireworks':replayNewYearFireworks();break;
   case 'placeXmasTree':sfx('tap');placeChristmasTree();break;
   case 'placeHall':{
    if(activeCount(state,'hall')>=1){sfx('error');closeDialog();toast('Kantor Wali Kota sudah berdiri');return}
@@ -342,6 +345,7 @@ function handle(action){
   case 'close':{
    const was=panel;sfx('close');closeDialog();
    if(was!=='offline'&&was!=='president'&&state.offlineReward&&!storageBlocked)openOfflineReward();
+   else if(!panel&&typeof checkLiveEvents==='function')checkLiveEvents(true);
    break
   }
  }
@@ -444,11 +448,15 @@ $('import').onchange=async e=>{
  e.target.value=''
 };
 
-let prevFrame=0;
+let prevFrame=0,lastEventTick=0;
 function frame(now){
  requestAnimationFrame(frame);
  if(document.hidden||now-prevFrame<32)return;
  const dt=prevFrame?Math.min(.2,(now-prevFrame)/1000):0;prevFrame=now;frameDt=dt||.033;
+ if(loaded&&now-lastEventTick>=1000){
+  lastEventTick=now;
+  if(typeof checkLiveEvents==='function')checkLiveEvents(false);
+ }
  if(!paused&&!panel&&!loadingOpen()){
   time+=dt*Math.min(speed,2);simClock+=dt*speed;
   if(simClock>=1){
@@ -466,6 +474,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const done=()=>{
    if(splash)splash.style.pointerEvents='none';
    if(!$('toast').hidden){clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,2600)}
+   if(typeof checkLiveEvents==='function')checkLiveEvents(true);
   };
   const mo=new MutationObserver(()=>{if(!splash.isConnected||splash.style.opacity==='0'){mo.disconnect();done()}});
   mo.observe(splash,{attributes:true,attributeFilter:['style']});
@@ -477,12 +486,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
  document.body.inert=true;
  const migrated=await loadState();
  if(typeof initSeasonPrefs==='function')initSeasonPrefs();
- initPWA();initHUD();fit();installAutosave();requestAnimationFrame(frame);
+ initPWA();initHUD();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
  if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));
  else if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else resumeGuide();
+ if(!splash&&typeof checkLiveEvents==='function')checkLiveEvents(true);
  if(gift.broken)toast('Link hadiah tidak lengkap. Minta link utuh dari pengirim.');
 });
 

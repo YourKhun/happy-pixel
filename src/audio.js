@@ -292,6 +292,18 @@ function sfx(kind,opts={}){
   case 'upgrade':
    [523,659,784,988,1046].forEach((f,i)=>tone(f,t+i*.05,.18,.046,i%2?'sine':'triangle',null,sfxGain,.005));
    break;
+  case 'firework':
+   // Soft airy launch pop + warm sparkling crackle
+   tone(160,t,.09,.042,'sine',68,sfxGain,.005);
+   noisePop(t,.11,.05,1900,'bandpass',sfxGain);
+   tone(1319+Math.random()*360,t+.03,.11,.026,'sine',null,sfxGain,.004);
+   tone(1760+Math.random()*440,t+.075,.14,.022,'triangle',null,sfxGain,.004);
+   break;
+  case 'newyear':
+   [523,659,784,988,1175,1046].forEach((f,i)=>tone(f,t+i*.065,.28,.052,i%2?'sine':'triangle',null,sfxGain,.006));
+   noisePop(t+.08,.12,.042,2100,'bandpass',sfxGain);
+   tone(1568,t+.4,.36,.032,'sine',null,sfxGain,.01);
+   break;
   case 'win':
    [523,659,784,1046].forEach((f,i)=>tone(f,t+i*.08,.24,.055,'triangle',null,sfxGain,.006));
    tone(1046,t+.24,.32,.038,'sine',null,sfxGain,.01);

@@ -7,8 +7,16 @@
   },
   {
     "id": "surat-natal-2026",
+    "mulai": "2026-12-25",
     "judul": "Selamat Natal ♡",
     "tanggal": "25 Desember 2026",
-    "isi": "Winter is coming !!!"
+    "isi64": "SGFwcHkgTmF0YWwgaW5pIGFrdSBidWF0IGV2ZW50bnlhIHVudHVrIGRpIGdhbWUgYWphIHlhaCB4aXhpeGl4aQ=="
+  },
+  {
+    "id": "surat-tahun-baru-2027",
+    "mulai": "2027-01-01",
+    "judul": "Selamat Tahun Baru 2027 ♡",
+    "tanggal": "1 Januari 2027",
+    "isi64": "U2VsYW1hdCB0YWh1biBiYXJ1IHlhIFBhbWVsYSBzYXlhbmdrdXUgPC8zIEhFSEVIRUhFLiBTZW1vZ2EgZGkgdGFodW4gMjAyNyBpbmkgc2VtdWEgbGFuY2FyIGRhbiBzZW11YSBoYXJhcGFuIGRpa2FidWxrYW4uLiBBQU1JSU5OTk4gISBzZW1vZ2EgbWFraW4gc3VrYWEgc2FtYSBnYW1lbnlhIHlhYSBzYXlhbmdrdXUuIEhBUFBZIE5FVyBZRUFBUkhISEhISFNTU1M="
   }
 ]

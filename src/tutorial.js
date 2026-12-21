@@ -5,8 +5,20 @@ function presidentPortrait(){
  return imageOf(56,56,0,0,()=>{
   const outline='#382535',hair='#51414a',skin='#ffcb91',shade='#d98759',blush='#f28c6d';
   const cream='#fff5d8',navy='#293451',blue='#414f74',red='#f54b42';
-  rect(0,0,56,56,'#84d8ef');rect(0,14,56,27,'#a7e5ed');
-  rect(36,12,20,5,'#fff9db');rect(41,9,8,5,'#fff9db');rect(49,11,4,3,'#fff9db');
+  const ny=typeof isNewYear==='function'&&isNewYear();
+  if(ny){
+   rect(0,0,56,56,'#25305a');rect(0,14,56,27,'#37467a');
+   // Festive pixel firework bursts in the night sky
+   for(const [fx,fy,c] of [[12,10,'#ffd84d'],[44,9,'#ff7eb6'],[48,21,'#6ee7ff']]){
+    dot(fx,fy,'#fff9db');
+    rect(fx-3,fy,2,1,c);rect(fx+2,fy,2,1,c);rect(fx,fy-3,1,2,c);rect(fx,fy+2,1,2,c);
+    dot(fx-2,fy-2,c);dot(fx+2,fy-2,c);dot(fx-2,fy+2,c);dot(fx+2,fy+2,c);
+   }
+   for(const [sx,sy] of [[28,5],[34,13],[22,8],[8,20],[52,15]])dot(sx,sy,'#fff9db');
+  }else{
+   rect(0,0,56,56,'#84d8ef');rect(0,14,56,27,'#a7e5ed');
+   rect(36,12,20,5,'#fff9db');rect(41,9,8,5,'#fff9db');rect(49,11,4,3,'#fff9db');
+  }
   for(let x=0;x<56;x+=2){
    rect(x,29+Math.round(Math.sin(x*.19)*3),2,29,'#69bda9');
    rect(x,35+Math.round(Math.sin(x*.24)*2),2,28,'#40957d');

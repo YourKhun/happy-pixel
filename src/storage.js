@@ -181,6 +181,7 @@ function installAutosave(){
     save();
     if(!panel&&!loadingOpen())openOfflineReward();
    }
+   if(typeof checkLiveEvents==='function')checkLiveEvents(true);
   }
  });
  document.addEventListener('freeze',save);

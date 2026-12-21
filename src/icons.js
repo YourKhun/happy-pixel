@@ -207,6 +207,18 @@ function iconCanvas(id){
    oval(16,11,6,7,brown);oval(16,11,4,5,'#f7e6c4');rect(9,13,14,15,'#ffdf78');
    framed(8,13,16,14,'#f0b33a');rect(10,15,12,10,'#ffdb63');
    oval(16,19,2,2,brown);rect(15,20,2,4,brown);break;
+  case 'firework':
+   // Crisp 32x32 festive pixel firework starburst
+   line(16,16,16,3,brown,4);line(16,16,16,3,gold,2);
+   line(16,16,28,7,brown,4);line(16,16,28,7,'#ff7eb6',2);
+   line(16,16,29,18,brown,4);line(16,16,29,18,'#6ee7ff',2);
+   line(16,16,23,28,brown,4);line(16,16,23,28,gold,2);
+   line(16,16,8,27,brown,4);line(16,16,8,27,'#ff7eb6',2);
+   line(16,16,3,16,brown,4);line(16,16,3,16,'#6ee7ff',2);
+   line(16,16,6,6,brown,4);line(16,16,6,6,gold,2);
+   rect(15,2,2,2,'#fff9d6');rect(27,5,2,2,'#fff9d6');rect(28,17,2,2,'#fff9d6');
+   rect(2,15,2,2,'#fff9d6');rect(5,5,2,2,'#fff9d6');
+   oval(16,16,5,5,brown);oval(16,16,4,4,gold);oval(16,16,2,2,'#fffbe6');break;
   case 'center':
    arch(16,16,10,white);oval(16,16,4,4,'#db514c');
    for(let i of [2,23]){rect(15,i,3,7,brown);rect(i,15,7,3,brown)}break;

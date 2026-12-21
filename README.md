@@ -1,4 +1,4 @@
-# Happy Pixel · Kota kita berdua (`v6.3`)
+# Happy Pixel · Kota kita berdua (`v6.4`)
 
 > Game simulasi kota pixel-art *cozy* khusus untuk dimainkan di HP (Android & iPhone) maupun desktop. Tersimpan otomatis permanen di satu akun, bisa dimainkan offline, dan selalu terbarui otomatis saat online.
 
@@ -20,7 +20,12 @@
 
 ---
 
-## Pratinjau Terbaru (`v6.3`)
+## Pratinjau Terbaru (`v6.4`)
+
+| Event Kembang Api Tahun Baru (`v6.4`) | Presiden Bima · Ucapan & Hadiah Tahun Baru |
+| :---: | :---: |
+| ![Kembang api pixel berbentuk hati, peony, dan starburst di langit malam Tahun Baru 2027](pratinjau/v64-tahun-baru.png) | ![Dialog Event Tahun Baru 2027 dari Presiden Bima dengan latar langit malam kembang api](pratinjau/v64-newyear-dialog.png) |
+| Kembang api pixel (**hati**, *double peony*, & *starburst*) otomatis meletus tepat **1 Januari pukul `00.00`** saat game terbuka, maupun langsung saat membuka game pada tanggal **1 Januari** (bisa diputar ulang seharian lewat tombol **Kembang Api 🎆**). | Sambutan spesial **Tahun Baru 2027** dengan latar langit kembang api, hadiah **+500 koin** (1× per tahun), serta surat terjadwal yang otomatis terbuka tepat pada tanggal **25 Desember** & **1 Januari**. |
 
 | Drag Bangunan & Pratinjau Merah Saat Koin Kurang (`v6.3`) | Kota Salju, Pohon Natal Berplakat & Seberang Sungai Terkunci |
 | :---: | :---: |
@@ -51,7 +56,14 @@
 
 ## Apa yang Baru (Riwayat Update)
 
-### `v6.3` · 21 Desember 2026 *(Versi Live)*
+### `v6.4` · 21 Desember 2026 *(Versi Live)*
+- **Event Kembang Api Tahun Baru (1–3 Januari):**
+  - Pada **1 Januari**, pertunjukan kembang api pixel (**bentuk hati**, *double peony*, & *starburst* dengan efek suara lembut) otomatis menyala **tepat pukul `00.00`** jika game sedang terbuka (walau kota dijeda), **atau** langsung saat game dibuka/dilanjutkan pada tanggal **1 Januari** (tidak spam saat dibuka ulang kedua kalinya).
+  - Langit siang otomatis meredup menjadi senja romantis agar kembang api tetap berkilau jelas, lengkap dengan hadiah **+500 koin** (1× per tahun), latar malam berkembang api pada potret **Presiden Bima**, dan tombol putar ulang **Kembang Api 🎆** sepanjang hari 1 Januari.
+- **Surat Terjadwal Otomatis & Anti-Spoiler (`mulai` + `isi64`):**
+  - Surat **Natal (25 Desember 2026)** dan **Tahun Baru (1 Januari 2027)** sudah terpasang terjadwal otomatis dan terkunci sampai tanggalnya tiba (divalidasi waktu server saat online, tetap aman offline), dengan teks terenkripsi Base64 agar tidak terbaca *spoiler*-nya di halaman GitHub publik.
+
+### `v6.3` · 21 Desember 2026
 - **Perbaikan Tap & Drag Bangunan di iPhone (iOS Safari):** memperbaiki bug `lostpointercapture` yang kadang menelan ketukan di Safari iOS, memperlebar toleransi ketuk sentuh (`14px`), serta membungkus `setPointerCapture` dengan aman.
 - **3 Cara Drag-to-Build:** tarik bangunan langsung dari kartu menu bawah ke atas peta (termasuk drag diagonal sambil tetap bisa scroll horizontal), tahan-geser di peta (`220ms`), dan geser langsung bangunan pratinjau yang sedang terbuka untuk memindah titik letaknya.
 - **Pratinjau Merah Saat Koin Kurang / Terhalang:** walaupun koin belum cukup, sprite bangunan tetap tampil transparan di atas petak merah bersama tulisan **Pratinjau** & nominal **Koin kurang** (tombol **Bangun** terkunci otomatis) supaya bisa membayangkan posisinya dulu.
@@ -90,7 +102,7 @@
 - **PLTN** (Level 8)
 - **Monas** (Level 8) & **Istana Presiden** (Level 10)
 - **3 Musim Lainnya:** Hujan (genangan & warga berpayung), Kemarau (warna hangat & layang-layang), dan Semi (sakura)
-- **Event Tahunan:** Tahun Baru, Ulang Tahun (5 Jan), Anniversary (27 Jan), Imlek, Ramadan, Lebaran, & 17 Agustus
+- **Event Tahunan:** Ulang Tahun (5 Jan), Anniversary (27 Jan), Imlek, Ramadan, Lebaran, & 17 Agustus
 
 ---
 
@@ -107,7 +119,7 @@
 ## Catatan Pengembang
 
 - **Build:** sunting kode di `src/`, naikkan `"version"` di `package.json`, lalu jalankan `node build.cjs` untuk memperbarui `index.html`, `Happy Pixel.html`, dan `sw.js`. File `loading.js` asli tetap utuh tanpa perubahan.
-- **Kirim surat baru:** tambahkan objek di `surat.json` dengan `id` unik, lalu push ke `main`.
+- **Kirim surat baru:** tambahkan objek di `surat.json` dengan `id` unik (opsional `mulai: "YYYY-MM-DD"` untuk jadwal buka otomatis dan `isi64` untuk teks Base64 anti-spoiler), lalu push ke `main`.
 - **Buka lahan seberang sungai:** ubah `NORTH_BANK_LOCKED = false` di `src/model.js`, naikkan versi, build, lalu push.
 - **Checklist rilis:** selalu perbarui bagian **Pratinjau Terbaru** & **Apa yang Baru** di `README.md` serta `PROGRESS.md` setiap kali merilis update.
-- **Pengujian otomatis (15/15 lulus pada `v6.3`):** `stage6-drag-build`, `stage6-xmas-northlock`, `stage6-audio`, `stage6-move-and-coins`, `stage6-multitile`, `stage6-christmas-tax`, `step1-cozy`, `exploit-and-save`, `stage4`, `stage3`, `stage2`, `stage1`, `upgrade-v2`, `campaign`, dan `play` (dijalankan dengan Playwright & Chromium).
+- **Pengujian otomatis (16/16 lulus pada `v6.4`):** `stage6-newyear-letters`, `stage6-drag-build`, `stage6-xmas-northlock`, `stage6-audio`, `stage6-move-and-coins`, `stage6-multitile`, `stage6-christmas-tax`, `step1-cozy`, `exploit-and-save`, `stage4`, `stage3`, `stage2`, `stage1`, `upgrade-v2`, `campaign`, dan `play` (dijalankan dengan Playwright & Chromium).

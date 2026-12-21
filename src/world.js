@@ -54,11 +54,16 @@ function tile(x,y){
  }
  return {x,y,t,b,occ,l,w,floor:groundCache.get(id),pic};
 }
-let hits=[],bubbles=[],cachedSeason='';
+let hits=[],bubbles=[],cachedSeason='',cachedEvent='';
 function render(pilot=false){
  const curSeason=typeof activeSeason==='function'?activeSeason():'normal';
+ const curEv=typeof activeEvent==='function'?(activeEvent()?.kind||''):'';
  if(curSeason!==cachedSeason){
-  cachedSeason=curSeason;groundCache.clear();objCache.clear();
+  cachedSeason=curSeason;groundCache.clear();objCache.clear();previewSprite=null;
+  if(typeof icons==='object')delete icons.president;
+ }
+ if(curEv!==cachedEvent){
+  cachedEvent=curEv;
   if(typeof icons==='object')delete icons.president;
  }
  drawOn(screen);rect(0,0,screen.width,screen.height,curSeason==='snow'?'#dff0fa':'#99d969');

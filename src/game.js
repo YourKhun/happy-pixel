@@ -78,7 +78,7 @@ function show(title,id,html){
  $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="Tutup" data-do="close">×</button></div><div class="body">'+html+'</div>';
 }
 function closeDialog(){
- if(panel==='president'||panel==='natal')$('shade').classList.remove('presidentDialog');
+ if(panel==='president'||panel==='natal'||panel==='newyear')$('shade').classList.remove('presidentDialog');
  if(pending){
   pending=null;cursor=null;stroke=[];
   $('shade').classList.remove('review');
@@ -262,6 +262,7 @@ function settings(){
  show('Pengaturan','gear','<small>Happy Pixel '+ver+' · Hari '+state.day+' · <span id="saveStatus">'+saveStatus()+'</span></small>'+
  (typeof installPrompt!=='undefined'&&installPrompt?btn('installPWA','Pasang di layar utama','wide primary'):'')+
  (typeof isChristmas==='function'&&isChristmas()?btn('natal',art('gift',24)+'Event Natal','wide primary'):'')+
+ (typeof isNewYear==='function'&&isNewYear()?btn('newyear',art('firework',24)+'Event Tahun Baru','wide primary'):'')+
  btn('president',art('president',28)+'Panduan Presiden','wide')+
  btn('personal','Ubah profil','wide primary')+
  btn('music','Musik latar: '+(music?'Aktif':'Nonaktif'),'wide')+

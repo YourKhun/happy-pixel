@@ -1,10 +1,11 @@
-# Happy Pixel · Catatan Status & Serah Terima (`v6.3`)
+# Happy Pixel · Catatan Status & Serah Terima (`v6.4`)
 
-**Status terkini:** **Happy Pixel v6.3** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. Seluruh 15 suite pengujian otomatis lulus 100% tanpa error, dan file `loading.js` asli tetap utuh tidak tersentuh.
+**Status terkini:** **Happy Pixel v6.4** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. Seluruh 16 suite pengujian otomatis lulus 100% tanpa error, dan file `loading.js` asli tetap utuh tidak tersentuh.
 
 | Versi | Lokasi | Status |
 | --- | --- | --- |
-| **v6.3 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Perbaikan tap iOS Safari, 3-way drag-to-build, pratinjau merah saat koin kurang, plus seluruh fitur `v6.2`. |
+| **v6.4 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Surat terjadwal otomatis (`mulai` + `isi64` anti-spoiler untuk Natal 25 Des & Tahun Baru 1 Jan) dan **Event Kembang Api Tahun Baru** (nyala otomatis tepat `1 Jan 00.00` maupun saat dibuka pada tanggal 1 Jan). |
+| v6.3 | Riwayat Git `27e048e` | Perbaikan tap iOS Safari, 3-way drag-to-build, pratinjau merah saat koin kurang, plus seluruh fitur `v6.2`. |
 | v6.2 | Riwayat Git `1684a31` | Pohon Natal tahunan + plakat, seberang sungai terkunci, lagu & SFX, Mode Pindah, multi-petak, Bundaran HI, Pajak RI, Salju & Natal. |
 | v5 | `arsip/versi-5.html` · tag `backup-v5-pre-a` | Arsip cadangan sebelum perbaikan anti-exploit. |
 | v3 · tahap 2 | `arsip/versi-3.html` | Arsip kontrol sentuh tahap 2. |
@@ -17,7 +18,8 @@
 
 - **Dasar & Penyimpanan:** kota baru dimulai dari lahan kosong + sungai (`5.000` koin, `0` warga), 1 akun permanen (`slot = 'original'`), autosave IndexedDB (`DB_NAME='HappyPixel'`, `DB_SCHEMA=1`, `SAVE_VERSION=2`), kompatibel migrasi save `v1`, `v2`, `v3`, `v5`, dan `v6` tanpa menghapus bangunan lama.
 - **PWA Android & iPhone:** `manifest.webmanifest`, `sw.js` auto-update & main offline, ikon `192`/`512`/`maskable`/`apple-touch-icon.png` (`180×180`), safe-area notch iOS, anti-zoom gestur iOS, `loading.js` terpasang utuh.
-- **Surat Otomatis:** `surat.json` disinkron otomatis saat online (termasuk tombol klaim Pohon Natal dari `surat-natal-2026`).
+- **Surat Otomatis & Terjadwal (`src/pwa.js`, `surat.json`):** disinkron otomatis saat online, mendukung `mulai` (`"YYYY-MM-DD"`) untuk jadwal buka otomatis dan `isi64` (Base64 UTF-8) agar pesan pribadi Natal (25 Des 2026) & Tahun Baru (1 Jan 2027) tidak *spoiler* di GitHub publik. Validasi waktu server saat online mencegah *spoiler* dini lewat ubah jam HP.
+- **Event Kembang Api Tahun Baru (`v6.4`, 1–3 Januari):** kembang api pixel (**hati**, *double peony*, & *starburst*, hormat hemat baterai) otomatis menyala tepat **1 Jan `00.00`** jika game sedang terbuka (walau paused) atau saat dibuka pada tanggal 1 Jan (`newyear-show-YYYY`), langit siang meredup jadi senja romantis, SFX `firework` & `newyear`, hadiah `+500 koin` (1×/tahun), dan tombol putar ulang sepanjang 1 Jan.
 - **Tutorial Wajib 7 Langkah:** form nama wali kota & kota → Jalan (4 ruas) → **Kantor Wali Kota (`2×2`, gratis)** → 3 Rumah → Air & Listrik → Toko roti → Taman → Klinik (`2×2`) + bonus `+1.000` koin.
 - **Multi-Petak (`1×1`–`4×4`) & Pratinjau Hijau/Merah:** bangunan lama tetap `1×1`, bangunan baru memakai ukuran baru. Termasuk **Kantor Wali Kota** (4 tingkat visual: Lv 1/3/6/10) dan **Bundaran HI (`3×3`, Lv 3, `+8%` bisnis, `+120` hijau)**.
 - **Teaser Terkunci (🔒):** Pabrik (`2×2`), PLTN (`3×3`, Lv 8), Monas (`3×3`, Lv 8), dan Istana Presiden (`4×4`, Lv 10).
@@ -34,13 +36,14 @@
 
 ## Pratinjau di GitHub
 
-Seluruh tangkapan layar terbaru tersimpan di folder `pratinjau/v62-*.png` dan ditampilkan langsung di [README.md](README.md) agar perkembangan game mudah dilihat di halaman repo GitHub.
+Seluruh tangkapan layar terbaru tersimpan di folder `pratinjau/` (`v64-*.png`, `v63-*.png`, `v62-*.png`) dan ditampilkan langsung di [README.md](README.md) agar perkembangan game mudah dilihat di halaman repo GitHub.
 
 ---
 
-## Hasil Uji Terakhir (`v6.3`)
+## Hasil Uji Terakhir (`v6.4`)
 
-Seluruh **15/15 suite otomatis** lulus tanpa error:
+Seluruh **16/16 suite otomatis** lulus tanpa error:
+- `tests/stage6-newyear-letters.cjs` — jadwal surat `mulai` & `isi64` verbatim (termasuk `</3`), proteksi jam server online, kembang api live `00.00` & saat dibuka 1 Jan, hadiah `+500` 1×, replay, tanpa spam di reload ke-2
 - `tests/stage6-drag-build.cjs` — ketahanan `lostpointercapture` iOS Safari, drag dari kartu `#build`, tahan-geser peta, geser pratinjau hidup, dan pratinjau merah koin kurang
 - `tests/stage6-xmas-northlock.cjs` — Pohon Natal tahunan, plakat tahun, proteksi bongkar, kunci seberang sungai, migrasi save lama
 - `tests/stage6-audio.cjs` — unlock audio, BGM musiman, 12 SFX, toggle independen, persistensi & pause saat tab tersembunyi
@@ -53,11 +56,10 @@ Seluruh **15/15 suite otomatis** lulus tanpa error:
 
 ## Roadmap Setelah Natal
 
-1. **Surat Natal pribadi:** ganti isi `surat-natal-2026` di `surat.json` kapan saja lalu push ke `main`.
-2. **Audit daftar 24 bangunan baru** (menunggu daftar lengkap dari pemilik).
-3. **Buka lahan seberang sungai** (`NORTH_BANK_LOCKED = false` di `src/model.js`).
-4. **Industri/Pabrik, PLTN (Lv 8), Monas (Lv 8), & Istana Presiden (Lv 10).**
-5. **3 musim tambahan** (Hujan, Kemarau, Semi) & **event tahunan lainnya** (Tahun Baru, Ulang Tahun 5 Jan, Anniversary 27 Jan, Imlek, Ramadan, Lebaran, 17 Agustus).
-6. **Jaringan kabel/pipa fisik, bongkar massal, distrik baru, & taman hiburan/coaster.**
+1. **Audit daftar 24 bangunan baru** (menunggu daftar lengkap dari pemilik).
+2. **Buka lahan seberang sungai** (`NORTH_BANK_LOCKED = false` di `src/model.js`).
+3. **Industri/Pabrik, PLTN (Lv 8), Monas (Lv 8), & Istana Presiden (Lv 10).**
+4. **3 musim tambahan** (Hujan, Kemarau, Semi) & **event tahunan lainnya** (Ulang Tahun 5 Jan, Anniversary 27 Jan, Imlek, Ramadan, Lebaran, 17 Agustus).
+5. **Jaringan kabel/pipa fisik, bongkar massal, distrik baru, & taman hiburan/coaster.**
 
 > **Aturan rilis:** setiap kali merilis update baru, naikkan `"version"` di `package.json`, jalankan `node build.cjs`, perbarui screenshot `pratinjau/`, dan perbarui bagian **Pratinjau Terbaru** & **Apa yang Baru** di `README.md` serta `PROGRESS.md`.
