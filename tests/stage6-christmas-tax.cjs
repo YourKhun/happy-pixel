@@ -49,7 +49,7 @@ async function run(){
    season:activeSeason(),xmas:isChristmas(),eventVisible:!document.getElementById('eventBtn').hidden,
    ver:APP_VERSION
   }));
-  assert.deepEqual(meta,{season:'snow',xmas:true,eventVisible:true,ver:'v6.2'});
+  assert.deepEqual(meta,{season:'snow',xmas:true,eventVisible:true,ver:'v6.3'});
 
   // 2. Open Natal Event dialog, screenshot Santa-hat President, claim +500 gift once, block duplicate claim
   await tap('natal');

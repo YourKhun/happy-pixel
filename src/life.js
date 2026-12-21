@@ -209,11 +209,14 @@ function finishWorld(){
   oval(x,y-dy,10,10,'#762938');oval(x,y-dy,9,9,'#f45452');
   for(const sign of [-1,1])line(x-5,y-dy-1-4*sign,x+3,y-dy-1+4*sign,'#fffad9',3)
  }
- const at=pending?.points[0]||cursor,tool=pending?.t||mode;
- const isMovePreview=pending?.t==='move'||(mode==='move'&&moving&&cursor);
+ const rawAt=pending?.points[0]||cursor;
+ const badAt=(!pending&&!cursor&&badPreview&&badPreview.t===mode&&Date.now()<badPreview.until)?badPreview.pt:null;
+ const at=rawAt||badAt,tool=pending?.t||mode;
+ const isMovePreview=pending?.t==='move'||(mode==='move'&&moving&&at);
  if(isMovePreview&&at){
   const src=pending?.t==='move'?pending.from:moving;
-  if(src&&(pending?.t==='move'||!moveReason(state,city,src,...at))){
+  if(src&&inside(...at)){
+   const moveErr=pending?.t==='move'?'':moveReason(state,city,src,...at);
    const pw=cellSize(src),ptier=src.t==='hall'?hallTier(city.level):1,pyr=src.t==='xmas_tree'?(src.year||2026):2026;
    const [W,H,ax,ay]=spriteBox(pw);
    const [x,y]=pw>1?project(at[0]+(pw-1)/2,at[1]+(pw-1)/2):project(...at);
@@ -222,9 +225,11 @@ function finishWorld(){
     const cv=imageOf(W,H,ax,ay,()=>{seed=hash(src.x,src.y);objectTile(src.t,src.l,src.x,src.y,pw,ptier,pyr);if(src.t==='power')wind(0,-42,.5)});
     previewSprite={id,cv,ax,ay};
    }
-   g.globalAlpha=pending?.t==='move'?.92:.76;g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
+   g.globalAlpha=pending?.t==='move'?.92:(moveErr?.55:.76);
+   g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
   }
- }else if(tool&&at&&tool!=='clear'&&tool!=='road'&&tool!=='move'&&(pending||!reason(state,city,...at,tool))){
+ }else if(at&&canPlacePreview(state,city,at[0],at[1],tool)){
+  const err=reason(state,city,...at,tool);
   const pw=newSize(tool),ptier=tool==='hall'?hallTier(city.level):1;
   const pyr=tool==='xmas_tree'?(pendingTreeYear(state)||2026):2026;
   const [W,H,ax,ay]=spriteBox(pw);
@@ -234,7 +239,8 @@ function finishWorld(){
    const cv=imageOf(W,H,ax,ay,()=>{seed=hash(...at);objectTile(tool,1,...at,pw,ptier,pyr);if(tool==='power')wind(0,-42,.5)});
    previewSprite={id,cv,ax,ay};
   }
-  g.globalAlpha=pending ? .9 : .72;g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
+  g.globalAlpha=pending?(err?.68:.9):(err?.56:.76);
+  g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
  }
  if(typeof NORTH_BANK_LOCKED!=='undefined'&&NORTH_BANK_LOCKED&&!city.v1){
   const [lx,ly]=project(0,-8);

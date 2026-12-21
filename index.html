@@ -92,6 +92,7 @@ button.panel:hover{--bg:#ffedab}
 #mapControl button:hover{color:#c75031}
 #mapControl button+button:before{content:'';position:absolute;top:0;width:33px;border-top:2px solid #d7b181}
 #hud.construct #dock{display:none}
+#hud.draggingBuild #build{opacity:.2;pointer-events:none;transition:opacity .12s}
 #build{padding:11px 15px 15px;min-width:300px;max-width:min(760px,calc(100vw - 180px))}
 #build .actions{margin:0}
 #build .choices{display:flex;gap:14px;align-items:center;justify-content:center;max-width:100%}
@@ -1068,6 +1069,9 @@ function advance(s,mins){
    if(tapRates[b.t]&&m.linked(b.x,b.y,cellSize(b)))b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
   }
  }
+}
+function canPlacePreview(s,m,x,y,t){
+ return !!(t&&t!=='road'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&inside(x,y));
 }
 function footprintPreview(s,m,x,y,t){
  const w=newSize(t),out=[];
@@ -2993,11 +2997,14 @@ function finishWorld(){
   oval(x,y-dy,10,10,'#762938');oval(x,y-dy,9,9,'#f45452');
   for(const sign of [-1,1])line(x-5,y-dy-1-4*sign,x+3,y-dy-1+4*sign,'#fffad9',3)
  }
- const at=pending?.points[0]||cursor,tool=pending?.t||mode;
- const isMovePreview=pending?.t==='move'||(mode==='move'&&moving&&cursor);
+ const rawAt=pending?.points[0]||cursor;
+ const badAt=(!pending&&!cursor&&badPreview&&badPreview.t===mode&&Date.now()<badPreview.until)?badPreview.pt:null;
+ const at=rawAt||badAt,tool=pending?.t||mode;
+ const isMovePreview=pending?.t==='move'||(mode==='move'&&moving&&at);
  if(isMovePreview&&at){
   const src=pending?.t==='move'?pending.from:moving;
-  if(src&&(pending?.t==='move'||!moveReason(state,city,src,...at))){
+  if(src&&inside(...at)){
+   const moveErr=pending?.t==='move'?'':moveReason(state,city,src,...at);
    const pw=cellSize(src),ptier=src.t==='hall'?hallTier(city.level):1,pyr=src.t==='xmas_tree'?(src.year||2026):2026;
    const [W,H,ax,ay]=spriteBox(pw);
    const [x,y]=pw>1?project(at[0]+(pw-1)/2,at[1]+(pw-1)/2):project(...at);
@@ -3006,9 +3013,11 @@ function finishWorld(){
     const cv=imageOf(W,H,ax,ay,()=>{seed=hash(src.x,src.y);objectTile(src.t,src.l,src.x,src.y,pw,ptier,pyr);if(src.t==='power')wind(0,-42,.5)});
     previewSprite={id,cv,ax,ay};
    }
-   g.globalAlpha=pending?.t==='move'?.92:.76;g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
+   g.globalAlpha=pending?.t==='move'?.92:(moveErr?.55:.76);
+   g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
   }
- }else if(tool&&at&&tool!=='clear'&&tool!=='road'&&tool!=='move'&&(pending||!reason(state,city,...at,tool))){
+ }else if(at&&canPlacePreview(state,city,at[0],at[1],tool)){
+  const err=reason(state,city,...at,tool);
   const pw=newSize(tool),ptier=tool==='hall'?hallTier(city.level):1;
   const pyr=tool==='xmas_tree'?(pendingTreeYear(state)||2026):2026;
   const [W,H,ax,ay]=spriteBox(pw);
@@ -3018,7 +3027,8 @@ function finishWorld(){
    const cv=imageOf(W,H,ax,ay,()=>{seed=hash(...at);objectTile(tool,1,...at,pw,ptier,pyr);if(tool==='power')wind(0,-42,.5)});
    previewSprite={id,cv,ax,ay};
   }
-  g.globalAlpha=pending ? .9 : .72;g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
+  g.globalAlpha=pending?(err?.68:.9):(err?.56:.76);
+  g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
  }
  if(typeof NORTH_BANK_LOCKED!=='undefined'&&NORTH_BANK_LOCKED&&!city.v1){
   const [lx,ly]=project(0,-8);
@@ -3411,7 +3421,7 @@ function choose(t){
  const sz=newSize(t);
  let info=t==='road'?(navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
   t==='clear'?'Pilih bangunan atau jalan untuk dibongkar.':
-  types[t][2]+(sz>1?' (Ukuran '+sz+'×'+sz+': hijau = pas, merah = terhalang).':' Ketuk petak +.');
+  types[t][2]+(sz>1?' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).':'')+' Ketuk petak + atau tarik bangunan ke peta.';
  $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find','Cari lahan'):'',historyList.length?btn('undo','Urungkan'):'',btn('cancel','Selesai','primary'))+'</div><div id="tip">'+info+'</div>'
 }
 function openMission(){
@@ -3559,7 +3569,7 @@ function personalize(){
 </script>
 <script>
 'use strict';
-const APP_VERSION='v6.2';
+const APP_VERSION='v6.3';
 const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
@@ -4028,7 +4038,7 @@ function plan(points,t){
  for(const pt of valid){
   const msg=reason(state,city,...pt,t);
   if(msg){
-   if(t!=='clear'&&t!=='road')badPreview={pt,t,until:Date.now()+1400};
+   if(t!=='clear'&&t!=='road')badPreview={pt,t,until:Date.now()+2200};
    sfx('error');toast(msg);return
   }
  }
@@ -4076,39 +4086,58 @@ function confirmWork(action){
  else if(city.level>prev){sfx('win');toast('Naik ke level '+city.level+'!')}
  else toast((t==='clear'?'Dibongkar':types[t][0]+(valid.length>1?' × '+valid.length:''))+'  ·  '+cash(state.money-before)+' koin')
 }
-function review(job,name,icon,warning=''){
- pending=job;
- cursor=null;stroke=[];$('toast').hidden=true;
- const remove=job.t==='clear',isMove=job.t==='move';
+function updateReviewDialog(){
+ if(!pending)return;
+ const job=pending,remove=job.t==='clear',isMove=job.t==='move',isBuild=!remove&&!isMove;
+ const isSingleBuild=isBuild&&job.t!=='road'&&job.points[0];
+ const errMsg=isSingleBuild?reason(state,city,job.points[0][0],job.points[0][1],job.t):'';
+ const previewOnly=isSingleBuild&&!!errMsg;
+ job.previewOnly=previewOnly;
  const amount=remove?price(selected):-job.cost;
+ const lowCoins=isBuild&&state.money<job.cost;
+ const name=job.label||(job.t==='road'?job.points.length+' ruas jalan':types[job.t][0]);
+ const icon=job.icon||job.t;
+ const priceText=isMove&&amount===0?'<b class="plus">Gratis</b>':'<b class="'+(remove?'plus':'minus')+'">'+cash(amount)+'</b>';
+ const balanceText=lowCoins?'<span class="minus">Koin kurang '+fmt(job.cost-state.money)+'</span>':'<span>Saldo akhir '+fmt(state.money+amount)+'</span>';
+ const heading=previewOnly?'Pratinjau '+name+'?':(remove?'Bongkar ':isMove?'Pindah ':'Bangun ')+name+'?';
+ const keepsake=remove&&selected?.t==='xmas_tree';
+ const okBtn=remove?btn('confirmRemove','Bongkar','danger'):isMove?btn('confirmMove','Pindah','primary'):btn('confirmBuild','Bangun','primary');
+ const closeLabel=previewOnly?'Tutup':'Batal';
+ const keepsakeBox=keepsake?'<label class="keepsakeCheck"><input type="checkbox" id="confirmKeepsake"><span>Saya yakin ingin menghapus kenangan Pohon Natal '+(selected.year||2026)+'</span></label>':'';
+ const warnText=previewOnly?
+  (errMsg==='Koin belum cukup'?'Koin kurang '+fmt(job.cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.':errMsg):
+  (job.warning||'');
+ $('dialog').innerHTML='<div class="reviewInfo">'+art(icon,44)+'<div><h2 id="dialogTitle">'+
+  heading.replace('Pratinjau '+name+'?','Pratinjau '+name)+'</h2><div class="reviewPrice">'+art('coins',20)+
+  priceText+balanceText+'</div></div></div>'+
+  actions(btn('close',closeLabel),okBtn)+
+  keepsakeBox+
+  (warnText?'<div class="warning">'+warnText+'</div>':'');
+ if(keepsake){
+  const rb=$('dialog').querySelector('[data-do="confirmRemove"]');
+  const cb=$('confirmKeepsake');
+  rb.disabled=true;
+  cb.onchange=()=>{rb.disabled=!cb.checked};
+ }else if(isSingleBuild&&previewOnly){
+  const bb=$('dialog').querySelector('[data-do="confirmBuild"]');
+  if(bb)bb.disabled=true;
+ }
+}
+function review(job,name,icon,warning=''){
+ pending={...job,label:name,icon,warning};
+ cursor=null;stroke=[];$('toast').hidden=true;
  panel='review';
  $('hud').inert=true;
  $('hud').classList.add('reviewing');
  $('float').hidden=true;
  $('shade').classList.add('review');
  $('shade').hidden=false;
- const priceText=isMove&&amount===0?'<b class="plus">Gratis</b>':'<b class="'+(remove?'plus':'minus')+'">'+cash(amount)+'</b>';
- const verb=remove?'Bongkar ':isMove?'Pindah ':'Bangun ';
- const keepsake=remove&&selected?.t==='xmas_tree';
- const okBtn=remove?btn('confirmRemove','Bongkar','danger'):isMove?btn('confirmMove','Pindah','primary'):btn('confirmBuild','Bangun','primary');
- const keepsakeBox=keepsake?'<label class="keepsakeCheck"><input type="checkbox" id="confirmKeepsake"><span>Saya yakin ingin menghapus kenangan Pohon Natal '+(selected.year||2026)+'</span></label>':'';
- $('dialog').innerHTML='<div class="reviewInfo">'+art(icon,44)+'<div><h2 id="dialogTitle">'+
-  verb+name+'?</h2><div class="reviewPrice">'+art('coins',20)+
-  priceText+'<span>Saldo akhir '+fmt(state.money+amount)+'</span></div></div></div>'+
-  actions(btn('close','Batal'),okBtn)+
-  keepsakeBox+
-  (warning?'<div class="warning">'+warning+'</div>':'');
- if(keepsake){
-  const rb=$('dialog').querySelector('[data-do="confirmRemove"]');
-  const cb=$('confirmKeepsake');
-  rb.disabled=true;
-  cb.onchange=()=>{rb.disabled=!cb.checked};
- }
+ updateReviewDialog();
  $('dialog').querySelector('[data-do="close"]').focus({preventScroll:true});
 }
 function movePrompt(b,[nx,ny]){
  const msg=moveReason(state,city,b,nx,ny);
- if(msg){badPreview={pt:[nx,ny],t:'move',until:Date.now()+1400};sfx('error');toast(msg);return}
+ if(msg){badPreview={pt:[nx,ny],t:'move',until:Date.now()+2200};sfx('error');toast(msg);return}
  const cost=moveCost(b),fromKey=key(b.x,b.y);
  const simCells={...state.cells};
  delete simCells[fromKey];
@@ -4120,10 +4149,27 @@ function movePrompt(b,[nx,ny]){
  review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},types[b.t][0],b.t,notes.join(' '));
 }
 function buildPrompt(points,t){
- const job=plan(points,t);
- if(!job)return;
- const label=t==='road'?job.points.length+' ruas jalan':types[t][0];
- review(job,label,t);
+ if(t==='road'){
+  const job=plan(points,t);
+  if(!job)return;
+  review(job,job.points.length+' ruas jalan',t);
+  return
+ }
+ const pt=points[0];
+ if(!pt)return;
+ const msg=reason(state,city,pt[0],pt[1],t);
+ const cost=buildCost(state,t);
+ if(!msg){
+  review({points:[pt],t,cost,previewOnly:false},types[t][0],t);
+  return
+ }
+ if(msg==='Koin belum cukup'){
+  sfx('error');
+  review({points:[pt],t,cost,previewOnly:true},types[t][0],t,'Koin kurang '+fmt(cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.');
+  return
+ }
+ badPreview={pt,t,until:Date.now()+2200};
+ sfx('error');toast(msg);
 }
 function removePrompt(b){
  const job=plan([[b.x,b.y]],'clear');
@@ -4775,14 +4821,23 @@ function forgetGesture(){
 function panFrom(p){
  return {kind:'pan',start:p,cx:camera.x,cy:camera.y}
 }
+function onPendingFootprint(pt){
+ if(!pending||!pending.points[0]||pending.t==='road'||pending.t==='clear'||pending.t==='move')return false;
+ const [ax,ay]=pending.points[0],w=newSize(pending.t);
+ return pt[0]>=ax-1&&pt[0]<=ax+w&&pt[1]>=ay-1&&pt[1]<=ay+w;
+}
 screen.addEventListener('pointerdown',e=>{
  if(!loaded||(panel&&!pending))return;
- screen.setPointerCapture(e.pointerId);
+ try{screen.setPointerCapture(e.pointerId)}catch{}
  const pos=[e.clientX,e.clientY];
  pointers.set(e.pointerId,pos);
  $('float').hidden=true;
  if(pointers.size>=2){startPinch();return}
  const touch=e.pointerType==='touch',pt=cellAt(pos);
+ if(pending&&e.button===0&&onPendingFootprint(pt)){
+  gesture={...panFrom(pos),kind:'pendingDrag',pt,touch};
+  return
+ }
  if(!mode&&!panel&&e.button===0){
   const cpos=canvasPoint(pos);
   if(findCollectBubble(...cpos,20)){
@@ -4802,6 +4857,12 @@ screen.addEventListener('pointerdown',e=>{
    gesture.kind='road';stroke=[pt];cursor=pt;
    if(navigator.vibrate)navigator.vibrate(14)
   },320)
+ }else if(touch&&e.button===0&&!panel&&mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'){
+  holdTimer=setTimeout(()=>{
+   if(gesture?.kind!=='tap'||pointers.size!==1||!mode||panel)return;
+   gesture.kind='buildDrag';cursor=pt;sfx('pick');
+   if(navigator.vibrate)navigator.vibrate(10)
+  },220)
  }
 });
 function movePointer(pos){
@@ -4812,9 +4873,22 @@ function movePointer(pos){
   if(got){m.streak++;m.collected+=got}
   return
  }
+ if(m.kind==='pendingDrag'&&pending){
+  const nextPt=cellAt([pos[0],pos[1]+(m.touch?-20:0)]);
+  const cur=pending.points[0];
+  if(inside(...nextPt)&&(!cur||nextPt[0]!==cur[0]||nextPt[1]!==cur[1])){
+   pending.points=[nextPt];
+   updateReviewDialog();
+  }
+  return
+ }
+ if(m.kind==='buildDrag'&&mode){
+  cursor=cellAt([pos[0],pos[1]+(m.touch?-30:0)]);
+  return
+ }
  const dx=pos[0]-m.start[0],dy=pos[1]-m.start[1];
  if(m.kind==='tap'){
-  if(Math.hypot(dx,dy)<(m.touch?9:4))return;
+  if(Math.hypot(dx,dy)<(m.touch?14:4))return;
   clearTimeout(holdTimer);
   if(m.moveSrc){
    if(moving!==m.moveSrc){moving=m.moveSrc;choose('move')}
@@ -4863,8 +4937,16 @@ function endPointer(e){
   if(last.collected>0)changed();
   return
  }
+ if(last?.kind==='pendingDrag'){
+  if(up)updateReviewDialog();
+  return
+ }
  if(up&&!panel&&last?.kind==='tap')tap(...canvasPoint(last.start));
  if(up&&!panel&&last?.kind==='road'&&mode==='road')buildPrompt(stroke,'road');
+ if(up&&!panel&&last?.kind==='buildDrag'&&mode){
+  const dest=cursor||cellAt(pos);
+  if(inside(...dest))buildPrompt([dest],mode);
+ }
  if(up&&!panel&&last?.kind==='moveDrag'&&mode==='move'&&moving){
   const dest=cellAt(pos);
   if(dest[0]!==moving.x||dest[1]!==moving.y)movePrompt(moving,dest);
@@ -4872,12 +4954,88 @@ function endPointer(e){
  stroke=[];screen.classList.remove('drag');
  if(e.pointerType==='touch'||pending)cursor=null
 }
-for(const name of ['pointerup','pointercancel','lostpointercapture'])screen.addEventListener(name,endPointer);
+// Bind pointerup/pointercancel only (NOT lostpointercapture) so iOS Safari never drops taps.
+for(const name of ['pointerup','pointercancel'])screen.addEventListener(name,endPointer);
 screen.addEventListener('pointerleave',()=>{if(!pointers.size){cursor=null;$('float').hidden=true}});
 screen.addEventListener('contextmenu',e=>e.preventDefault());
 // Prevent iOS Safari page-level pinch-zoom while keeping in-game gestures smooth (touch-action handles double-tap).
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false});
+
+// Drag directly from a build menu item card onto the map (works on iOS touch & desktop mouse).
+let trayDrag=null;
+function trayToolFromEvent(target){
+ const el=target?.closest?.('.item[data-do^="tool-"]');
+ if(!el||el.classList.contains('locked')||el.classList.contains('owned'))return null;
+ const tool=el.dataset.do.slice(5);
+ return canPlacePreview(state,city,0,0,tool)?{el,tool}:null;
+}
+function finishTrayDrag(x,y,touch,cancel=false){
+ const td=trayDrag;trayDrag=null;
+ if(!td)return;
+ $('hud').classList.remove('draggingBuild');
+ $('float').hidden=true;
+ if(!td.active||cancel)return;
+ const pt=cellAt([x,y+(touch?-34:0)]);
+ cursor=null;
+ if(inside(...pt))buildPrompt([pt],td.tool);
+}
+function updateTrayDrag(x,y,touch,e){
+ const td=trayDrag;if(!td)return;
+ const dx=x-td.sx,dy=y-td.sy;
+ if(!td.active){
+  const top=$('build').getBoundingClientRect().top;
+  // Truly sideways drag keeps .items scrolling naturally; any upward/diagonal pull drags the building onto the map.
+  if(Math.abs(dx)>16&&dy>-10&&y>=top){trayDrag=null;return}
+  if(dy<-12||y<top-2){
+   td.active=true;hudPress=null;
+   if(mode!==td.tool)choose(td.tool);
+   $('hud').classList.add('draggingBuild');
+   sfx('pick');
+  }else return;
+ }
+ if(e?.cancelable)e.preventDefault();
+ const pt=cellAt([x,y+(touch?-34:0)]);
+ cursor=pt;
+ const msg=reason(state,city,...pt,td.tool);
+ $('float').hidden=!msg;
+ $('float').textContent=msg;
+ $('float').style.left=clamp(x,98,innerWidth-98)+'px';
+ $('float').style.top=Math.max(64,y-48)+'px';
+}
+$('build').addEventListener('touchstart',e=>{
+ if(panel||e.touches.length!==1)return;
+ const hitTool=trayToolFromEvent(e.target);
+ if(!hitTool)return;
+ const t=e.touches[0];
+ trayDrag={...hitTool,sx:t.clientX,sy:t.clientY,touch:true,active:false};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!trayDrag?.touch||!e.touches.length)return;
+ if(e.touches.length>=2){finishTrayDrag(0,0,true,true);return}
+ const t=e.touches[0];
+ updateTrayDrag(t.clientX,t.clientY,true,e);
+},{passive:false});
+document.addEventListener('touchend',e=>{
+ if(!trayDrag?.touch||!e.changedTouches.length)return;
+ const t=e.changedTouches[0];
+ finishTrayDrag(t.clientX,t.clientY,true,false);
+},{passive:false});
+document.addEventListener('touchcancel',()=>{if(trayDrag?.touch)finishTrayDrag(0,0,true,true)});
+$('build').addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||e.button!==0||panel)return;
+ const hitTool=trayToolFromEvent(e.target);
+ if(!hitTool)return;
+ trayDrag={...hitTool,sx:e.clientX,sy:e.clientY,touch:false,active:false};
+});
+document.addEventListener('pointermove',e=>{
+ if(!trayDrag||trayDrag.touch)return;
+ updateTrayDrag(e.clientX,e.clientY,false,e);
+});
+document.addEventListener('pointerup',e=>{
+ if(!trayDrag||trayDrag.touch)return;
+ finishTrayDrag(e.clientX,e.clientY,false,false);
+});
 screen.addEventListener('wheel',e=>{
  e.preventDefault();
  if(!pointers.size)zoom(camera.zoom*(e.deltaY<0?1.12:1/1.12),...canvasPoint([e.clientX,e.clientY]))

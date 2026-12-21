@@ -1,10 +1,11 @@
-# Happy Pixel · Catatan Status & Serah Terima (`v6.2`)
+# Happy Pixel · Catatan Status & Serah Terima (`v6.3`)
 
-**Status terkini:** **Happy Pixel v6.2** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. Seluruh 14 suite pengujian otomatis lulus 100% tanpa error, dan file `loading.js` asli tetap utuh tidak tersentuh.
+**Status terkini:** **Happy Pixel v6.3** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. Seluruh 15 suite pengujian otomatis lulus 100% tanpa error, dan file `loading.js` asli tetap utuh tidak tersentuh.
 
 | Versi | Lokasi | Status |
 | --- | --- | --- |
-| **v6.2 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Pohon Natal tahunan + plakat, seberang sungai terkunci, lagu & SFX, Mode Pindah, multi-petak, Bundaran HI, Pajak RI, Salju & Natal. |
+| **v6.3 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Perbaikan tap iOS Safari, 3-way drag-to-build, pratinjau merah saat koin kurang, plus seluruh fitur `v6.2`. |
+| v6.2 | Riwayat Git `1684a31` | Pohon Natal tahunan + plakat, seberang sungai terkunci, lagu & SFX, Mode Pindah, multi-petak, Bundaran HI, Pajak RI, Salju & Natal. |
 | v5 | `arsip/versi-5.html` · tag `backup-v5-pre-a` | Arsip cadangan sebelum perbaikan anti-exploit. |
 | v3 · tahap 2 | `arsip/versi-3.html` | Arsip kontrol sentuh tahap 2. |
 | v2 · tahap 1 | `arsip/versi-2.html` | Arsip lahan kosong & IndexedDB. |
@@ -27,6 +28,7 @@
 - **Musim Salju, Event Natal & Pohon Natal Tahunan:** musim salju otomatis di Desember (toggle hemat baterai), Presiden Bima bertopi Santa, Pohon Natal **dihapus dari menu Level 1**, diklaim 1×/tahun (`christmasTree[YYYY]`), berplakat tahun (`2026`/`2027`), gratis pindah, wajib centang konfirmasi sebelum dibongkar. Save lama dengan pohon Natal otomatis tercatat `2026`.
 - **Lahan Seberang Sungai Terkunci:** `y <= -6` terkunci lewat `NORTH_BANK_LOCKED = true` di `src/model.js` dengan papan `Seberang Sungai · Terkunci / Tunggu update berikutnya` (save V1 lama tetap tidak terkunci).
 - **Musik Latar & Efek Suara (`src/audio.js`):** BGM musiman prosedural (kotak musik Natal & kota cozy hangat, filter malam lebih lembut) + 12 efek suara interaktif (`tap`, `open`, `close`, `error`, `build`, `coin`, `pick`, `move`, `undo`, `demolish`, `upgrade`, `win`). Kontrol terpisah di **Pengaturan**.
+- **Drag-to-Build iOS & Pratinjau Merah (`v6.3`):** perbaikan `lostpointercapture` Safari iOS & toleransi ketuk `14px`, drag langsung dari kartu menu `#build` (diagonal & horizontal scroll aman), tahan-geser di peta (`220ms`), geser pratinjau hidup (`pendingDrag`), serta pratinjau sprite bangunan transparan di atas petak merah saat koin kurang (`Bangun` terkunci otomatis).
 
 ---
 
@@ -36,9 +38,10 @@ Seluruh tangkapan layar terbaru tersimpan di folder `pratinjau/v62-*.png` dan di
 
 ---
 
-## Hasil Uji Terakhir (`v6.2`)
+## Hasil Uji Terakhir (`v6.3`)
 
-Seluruh **14/14 suite otomatis** lulus tanpa error:
+Seluruh **15/15 suite otomatis** lulus tanpa error:
+- `tests/stage6-drag-build.cjs` — ketahanan `lostpointercapture` iOS Safari, drag dari kartu `#build`, tahan-geser peta, geser pratinjau hidup, dan pratinjau merah koin kurang
 - `tests/stage6-xmas-northlock.cjs` — Pohon Natal tahunan, plakat tahun, proteksi bongkar, kunci seberang sungai, migrasi save lama
 - `tests/stage6-audio.cjs` — unlock audio, BGM musiman, 12 SFX, toggle independen, persistensi & pause saat tab tersembunyi
 - `tests/stage6-move-and-coins.cjs` — anti-farbling koin atap (pan/zoom/reload/ketuk/bongkar) & Mode Pindah + Undo 10 detik

@@ -25,7 +25,7 @@ function plan(points,t){
  for(const pt of valid){
   const msg=reason(state,city,...pt,t);
   if(msg){
-   if(t!=='clear'&&t!=='road')badPreview={pt,t,until:Date.now()+1400};
+   if(t!=='clear'&&t!=='road')badPreview={pt,t,until:Date.now()+2200};
    sfx('error');toast(msg);return
   }
  }
@@ -73,39 +73,58 @@ function confirmWork(action){
  else if(city.level>prev){sfx('win');toast('Naik ke level '+city.level+'!')}
  else toast((t==='clear'?'Dibongkar':types[t][0]+(valid.length>1?' × '+valid.length:''))+'  ·  '+cash(state.money-before)+' koin')
 }
-function review(job,name,icon,warning=''){
- pending=job;
- cursor=null;stroke=[];$('toast').hidden=true;
- const remove=job.t==='clear',isMove=job.t==='move';
+function updateReviewDialog(){
+ if(!pending)return;
+ const job=pending,remove=job.t==='clear',isMove=job.t==='move',isBuild=!remove&&!isMove;
+ const isSingleBuild=isBuild&&job.t!=='road'&&job.points[0];
+ const errMsg=isSingleBuild?reason(state,city,job.points[0][0],job.points[0][1],job.t):'';
+ const previewOnly=isSingleBuild&&!!errMsg;
+ job.previewOnly=previewOnly;
  const amount=remove?price(selected):-job.cost;
+ const lowCoins=isBuild&&state.money<job.cost;
+ const name=job.label||(job.t==='road'?job.points.length+' ruas jalan':types[job.t][0]);
+ const icon=job.icon||job.t;
+ const priceText=isMove&&amount===0?'<b class="plus">Gratis</b>':'<b class="'+(remove?'plus':'minus')+'">'+cash(amount)+'</b>';
+ const balanceText=lowCoins?'<span class="minus">Koin kurang '+fmt(job.cost-state.money)+'</span>':'<span>Saldo akhir '+fmt(state.money+amount)+'</span>';
+ const heading=previewOnly?'Pratinjau '+name+'?':(remove?'Bongkar ':isMove?'Pindah ':'Bangun ')+name+'?';
+ const keepsake=remove&&selected?.t==='xmas_tree';
+ const okBtn=remove?btn('confirmRemove','Bongkar','danger'):isMove?btn('confirmMove','Pindah','primary'):btn('confirmBuild','Bangun','primary');
+ const closeLabel=previewOnly?'Tutup':'Batal';
+ const keepsakeBox=keepsake?'<label class="keepsakeCheck"><input type="checkbox" id="confirmKeepsake"><span>Saya yakin ingin menghapus kenangan Pohon Natal '+(selected.year||2026)+'</span></label>':'';
+ const warnText=previewOnly?
+  (errMsg==='Koin belum cukup'?'Koin kurang '+fmt(job.cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.':errMsg):
+  (job.warning||'');
+ $('dialog').innerHTML='<div class="reviewInfo">'+art(icon,44)+'<div><h2 id="dialogTitle">'+
+  heading.replace('Pratinjau '+name+'?','Pratinjau '+name)+'</h2><div class="reviewPrice">'+art('coins',20)+
+  priceText+balanceText+'</div></div></div>'+
+  actions(btn('close',closeLabel),okBtn)+
+  keepsakeBox+
+  (warnText?'<div class="warning">'+warnText+'</div>':'');
+ if(keepsake){
+  const rb=$('dialog').querySelector('[data-do="confirmRemove"]');
+  const cb=$('confirmKeepsake');
+  rb.disabled=true;
+  cb.onchange=()=>{rb.disabled=!cb.checked};
+ }else if(isSingleBuild&&previewOnly){
+  const bb=$('dialog').querySelector('[data-do="confirmBuild"]');
+  if(bb)bb.disabled=true;
+ }
+}
+function review(job,name,icon,warning=''){
+ pending={...job,label:name,icon,warning};
+ cursor=null;stroke=[];$('toast').hidden=true;
  panel='review';
  $('hud').inert=true;
  $('hud').classList.add('reviewing');
  $('float').hidden=true;
  $('shade').classList.add('review');
  $('shade').hidden=false;
- const priceText=isMove&&amount===0?'<b class="plus">Gratis</b>':'<b class="'+(remove?'plus':'minus')+'">'+cash(amount)+'</b>';
- const verb=remove?'Bongkar ':isMove?'Pindah ':'Bangun ';
- const keepsake=remove&&selected?.t==='xmas_tree';
- const okBtn=remove?btn('confirmRemove','Bongkar','danger'):isMove?btn('confirmMove','Pindah','primary'):btn('confirmBuild','Bangun','primary');
- const keepsakeBox=keepsake?'<label class="keepsakeCheck"><input type="checkbox" id="confirmKeepsake"><span>Saya yakin ingin menghapus kenangan Pohon Natal '+(selected.year||2026)+'</span></label>':'';
- $('dialog').innerHTML='<div class="reviewInfo">'+art(icon,44)+'<div><h2 id="dialogTitle">'+
-  verb+name+'?</h2><div class="reviewPrice">'+art('coins',20)+
-  priceText+'<span>Saldo akhir '+fmt(state.money+amount)+'</span></div></div></div>'+
-  actions(btn('close','Batal'),okBtn)+
-  keepsakeBox+
-  (warning?'<div class="warning">'+warning+'</div>':'');
- if(keepsake){
-  const rb=$('dialog').querySelector('[data-do="confirmRemove"]');
-  const cb=$('confirmKeepsake');
-  rb.disabled=true;
-  cb.onchange=()=>{rb.disabled=!cb.checked};
- }
+ updateReviewDialog();
  $('dialog').querySelector('[data-do="close"]').focus({preventScroll:true});
 }
 function movePrompt(b,[nx,ny]){
  const msg=moveReason(state,city,b,nx,ny);
- if(msg){badPreview={pt:[nx,ny],t:'move',until:Date.now()+1400};sfx('error');toast(msg);return}
+ if(msg){badPreview={pt:[nx,ny],t:'move',until:Date.now()+2200};sfx('error');toast(msg);return}
  const cost=moveCost(b),fromKey=key(b.x,b.y);
  const simCells={...state.cells};
  delete simCells[fromKey];
@@ -117,10 +136,27 @@ function movePrompt(b,[nx,ny]){
  review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},types[b.t][0],b.t,notes.join(' '));
 }
 function buildPrompt(points,t){
- const job=plan(points,t);
- if(!job)return;
- const label=t==='road'?job.points.length+' ruas jalan':types[t][0];
- review(job,label,t);
+ if(t==='road'){
+  const job=plan(points,t);
+  if(!job)return;
+  review(job,job.points.length+' ruas jalan',t);
+  return
+ }
+ const pt=points[0];
+ if(!pt)return;
+ const msg=reason(state,city,pt[0],pt[1],t);
+ const cost=buildCost(state,t);
+ if(!msg){
+  review({points:[pt],t,cost,previewOnly:false},types[t][0],t);
+  return
+ }
+ if(msg==='Koin belum cukup'){
+  sfx('error');
+  review({points:[pt],t,cost,previewOnly:true},types[t][0],t,'Koin kurang '+fmt(cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.');
+  return
+ }
+ badPreview={pt,t,until:Date.now()+2200};
+ sfx('error');toast(msg);
 }
 function removePrompt(b){
  const job=plan([[b.x,b.y]],'clear');

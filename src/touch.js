@@ -35,14 +35,23 @@ function forgetGesture(){
 function panFrom(p){
  return {kind:'pan',start:p,cx:camera.x,cy:camera.y}
 }
+function onPendingFootprint(pt){
+ if(!pending||!pending.points[0]||pending.t==='road'||pending.t==='clear'||pending.t==='move')return false;
+ const [ax,ay]=pending.points[0],w=newSize(pending.t);
+ return pt[0]>=ax-1&&pt[0]<=ax+w&&pt[1]>=ay-1&&pt[1]<=ay+w;
+}
 screen.addEventListener('pointerdown',e=>{
  if(!loaded||(panel&&!pending))return;
- screen.setPointerCapture(e.pointerId);
+ try{screen.setPointerCapture(e.pointerId)}catch{}
  const pos=[e.clientX,e.clientY];
  pointers.set(e.pointerId,pos);
  $('float').hidden=true;
  if(pointers.size>=2){startPinch();return}
  const touch=e.pointerType==='touch',pt=cellAt(pos);
+ if(pending&&e.button===0&&onPendingFootprint(pt)){
+  gesture={...panFrom(pos),kind:'pendingDrag',pt,touch};
+  return
+ }
  if(!mode&&!panel&&e.button===0){
   const cpos=canvasPoint(pos);
   if(findCollectBubble(...cpos,20)){
@@ -62,6 +71,12 @@ screen.addEventListener('pointerdown',e=>{
    gesture.kind='road';stroke=[pt];cursor=pt;
    if(navigator.vibrate)navigator.vibrate(14)
   },320)
+ }else if(touch&&e.button===0&&!panel&&mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'){
+  holdTimer=setTimeout(()=>{
+   if(gesture?.kind!=='tap'||pointers.size!==1||!mode||panel)return;
+   gesture.kind='buildDrag';cursor=pt;sfx('pick');
+   if(navigator.vibrate)navigator.vibrate(10)
+  },220)
  }
 });
 function movePointer(pos){
@@ -72,9 +87,22 @@ function movePointer(pos){
   if(got){m.streak++;m.collected+=got}
   return
  }
+ if(m.kind==='pendingDrag'&&pending){
+  const nextPt=cellAt([pos[0],pos[1]+(m.touch?-20:0)]);
+  const cur=pending.points[0];
+  if(inside(...nextPt)&&(!cur||nextPt[0]!==cur[0]||nextPt[1]!==cur[1])){
+   pending.points=[nextPt];
+   updateReviewDialog();
+  }
+  return
+ }
+ if(m.kind==='buildDrag'&&mode){
+  cursor=cellAt([pos[0],pos[1]+(m.touch?-30:0)]);
+  return
+ }
  const dx=pos[0]-m.start[0],dy=pos[1]-m.start[1];
  if(m.kind==='tap'){
-  if(Math.hypot(dx,dy)<(m.touch?9:4))return;
+  if(Math.hypot(dx,dy)<(m.touch?14:4))return;
   clearTimeout(holdTimer);
   if(m.moveSrc){
    if(moving!==m.moveSrc){moving=m.moveSrc;choose('move')}
@@ -123,8 +151,16 @@ function endPointer(e){
   if(last.collected>0)changed();
   return
  }
+ if(last?.kind==='pendingDrag'){
+  if(up)updateReviewDialog();
+  return
+ }
  if(up&&!panel&&last?.kind==='tap')tap(...canvasPoint(last.start));
  if(up&&!panel&&last?.kind==='road'&&mode==='road')buildPrompt(stroke,'road');
+ if(up&&!panel&&last?.kind==='buildDrag'&&mode){
+  const dest=cursor||cellAt(pos);
+  if(inside(...dest))buildPrompt([dest],mode);
+ }
  if(up&&!panel&&last?.kind==='moveDrag'&&mode==='move'&&moving){
   const dest=cellAt(pos);
   if(dest[0]!==moving.x||dest[1]!==moving.y)movePrompt(moving,dest);
@@ -132,12 +168,88 @@ function endPointer(e){
  stroke=[];screen.classList.remove('drag');
  if(e.pointerType==='touch'||pending)cursor=null
 }
-for(const name of ['pointerup','pointercancel','lostpointercapture'])screen.addEventListener(name,endPointer);
+// Bind pointerup/pointercancel only (NOT lostpointercapture) so iOS Safari never drops taps.
+for(const name of ['pointerup','pointercancel'])screen.addEventListener(name,endPointer);
 screen.addEventListener('pointerleave',()=>{if(!pointers.size){cursor=null;$('float').hidden=true}});
 screen.addEventListener('contextmenu',e=>e.preventDefault());
 // Prevent iOS Safari page-level pinch-zoom while keeping in-game gestures smooth (touch-action handles double-tap).
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false});
+
+// Drag directly from a build menu item card onto the map (works on iOS touch & desktop mouse).
+let trayDrag=null;
+function trayToolFromEvent(target){
+ const el=target?.closest?.('.item[data-do^="tool-"]');
+ if(!el||el.classList.contains('locked')||el.classList.contains('owned'))return null;
+ const tool=el.dataset.do.slice(5);
+ return canPlacePreview(state,city,0,0,tool)?{el,tool}:null;
+}
+function finishTrayDrag(x,y,touch,cancel=false){
+ const td=trayDrag;trayDrag=null;
+ if(!td)return;
+ $('hud').classList.remove('draggingBuild');
+ $('float').hidden=true;
+ if(!td.active||cancel)return;
+ const pt=cellAt([x,y+(touch?-34:0)]);
+ cursor=null;
+ if(inside(...pt))buildPrompt([pt],td.tool);
+}
+function updateTrayDrag(x,y,touch,e){
+ const td=trayDrag;if(!td)return;
+ const dx=x-td.sx,dy=y-td.sy;
+ if(!td.active){
+  const top=$('build').getBoundingClientRect().top;
+  // Truly sideways drag keeps .items scrolling naturally; any upward/diagonal pull drags the building onto the map.
+  if(Math.abs(dx)>16&&dy>-10&&y>=top){trayDrag=null;return}
+  if(dy<-12||y<top-2){
+   td.active=true;hudPress=null;
+   if(mode!==td.tool)choose(td.tool);
+   $('hud').classList.add('draggingBuild');
+   sfx('pick');
+  }else return;
+ }
+ if(e?.cancelable)e.preventDefault();
+ const pt=cellAt([x,y+(touch?-34:0)]);
+ cursor=pt;
+ const msg=reason(state,city,...pt,td.tool);
+ $('float').hidden=!msg;
+ $('float').textContent=msg;
+ $('float').style.left=clamp(x,98,innerWidth-98)+'px';
+ $('float').style.top=Math.max(64,y-48)+'px';
+}
+$('build').addEventListener('touchstart',e=>{
+ if(panel||e.touches.length!==1)return;
+ const hitTool=trayToolFromEvent(e.target);
+ if(!hitTool)return;
+ const t=e.touches[0];
+ trayDrag={...hitTool,sx:t.clientX,sy:t.clientY,touch:true,active:false};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!trayDrag?.touch||!e.touches.length)return;
+ if(e.touches.length>=2){finishTrayDrag(0,0,true,true);return}
+ const t=e.touches[0];
+ updateTrayDrag(t.clientX,t.clientY,true,e);
+},{passive:false});
+document.addEventListener('touchend',e=>{
+ if(!trayDrag?.touch||!e.changedTouches.length)return;
+ const t=e.changedTouches[0];
+ finishTrayDrag(t.clientX,t.clientY,true,false);
+},{passive:false});
+document.addEventListener('touchcancel',()=>{if(trayDrag?.touch)finishTrayDrag(0,0,true,true)});
+$('build').addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||e.button!==0||panel)return;
+ const hitTool=trayToolFromEvent(e.target);
+ if(!hitTool)return;
+ trayDrag={...hitTool,sx:e.clientX,sy:e.clientY,touch:false,active:false};
+});
+document.addEventListener('pointermove',e=>{
+ if(!trayDrag||trayDrag.touch)return;
+ updateTrayDrag(e.clientX,e.clientY,false,e);
+});
+document.addEventListener('pointerup',e=>{
+ if(!trayDrag||trayDrag.touch)return;
+ finishTrayDrag(e.clientX,e.clientY,false,false);
+});
 screen.addEventListener('wheel',e=>{
  e.preventDefault();
  if(!pointers.size)zoom(camera.zoom*(e.deltaY<0?1.12:1/1.12),...canvasPoint([e.clientX,e.clientY]))

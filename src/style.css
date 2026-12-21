@@ -76,6 +76,7 @@ button.panel:hover{--bg:#ffedab}
 #mapControl button:hover{color:#c75031}
 #mapControl button+button:before{content:'';position:absolute;top:0;width:33px;border-top:2px solid #d7b181}
 #hud.construct #dock{display:none}
+#hud.draggingBuild #build{opacity:.2;pointer-events:none;transition:opacity .12s}
 #build{padding:11px 15px 15px;min-width:300px;max-width:min(760px,calc(100vw - 180px))}
 #build .actions{margin:0}
 #build .choices{display:flex;gap:14px;align-items:center;justify-content:center;max-width:100%}

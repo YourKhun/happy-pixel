@@ -317,6 +317,9 @@ function advance(s,mins){
   }
  }
 }
+function canPlacePreview(s,m,x,y,t){
+ return !!(t&&t!=='road'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&inside(x,y));
+}
 function footprintPreview(s,m,x,y,t){
  const w=newSize(t),out=[];
  const globalBad=reason(s,m,x,y,t);

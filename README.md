@@ -1,4 +1,4 @@
-# Happy Pixel · Kota kita berdua (`v6.2`)
+# Happy Pixel · Kota kita berdua (`v6.3`)
 
 > Game simulasi kota pixel-art *cozy* khusus untuk dimainkan di HP (Android & iPhone) maupun desktop. Tersimpan otomatis permanen di satu akun, bisa dimainkan offline, dan selalu terbarui otomatis saat online.
 
@@ -20,38 +20,43 @@
 
 ---
 
-## Pratinjau Terbaru (`v6.2`)
+## Pratinjau Terbaru (`v6.3`)
 
-| Kota Salju, Pohon Natal Berplakat & Seberang Sungai Terkunci | Bundaran HI `3×3`, Kantor Wali Kota 4 Tingkat & Klinik `2×2` |
+| Drag Bangunan & Pratinjau Merah Saat Koin Kurang (`v6.3`) | Kota Salju, Pohon Natal Berplakat & Seberang Sungai Terkunci |
 | :---: | :---: |
-| ![Kota Salju, Pohon Natal berplakat tahun 2026 & 2027, dan papan Seberang Sungai Terkunci](pratinjau/v62-kota-natal.png) | ![Bundaran HI 3x3, Kantor Wali Kota tingkat 4, dan Klinik 2x2 berambulans](pratinjau/v62-bundaran-hi.png) |
-| Pohon Natal hadiah tahunan dengan plakat **2026** / **2027** (bisa dikoleksi tiap tahun) & lahan seberang sungai terkunci untuk update berikutnya. | Landmark **Bundaran HI** (`+8%` bisnis & `+120` ruang hijau), **Kantor Wali Kota** berevolusi mengikuti level, dan bangunan `2×2` baru berdampingan dengan bangunan lama. |
+| ![Pratinjau merah Bundaran HI 3x3 saat koin kurang dan bisa digeser](pratinjau/v63-preview-merah.png) | ![Kota Salju, Pohon Natal berplakat tahun 2026 & 2027, dan papan Seberang Sungai Terkunci](pratinjau/v62-kota-natal.png) |
+| Bangunan sekarang bisa **ditarik (drag)** langsung dari kartu menu maupun digeser di peta. Walaupun **koin belum cukup**, bangunan tetap tampil **transparan di atas petak merah** untuk dibayangkan dulu (tombol **Bangun** terkunci otomatis). | Pohon Natal hadiah tahunan dengan plakat **2026** / **2027** (bisa dikoleksi tiap tahun) & lahan seberang sungai terkunci untuk update berikutnya. |
 
-| Mode Pindah Bangunan (`10%–20%`, Dekorasi Gratis) | Pratinjau Hijau/Merah Multi-Petak |
+| Bundaran HI `3×3`, Kantor Wali Kota 4 Tingkat & Klinik `2×2` | Mode Pindah Bangunan (`10%–20%`, Dekorasi Gratis) |
 | :---: | :---: |
-| ![Konfirmasi Mode Pindah Rumah dengan biaya 53 koin](pratinjau/v62-pindah.png) | ![Pratinjau hijau merah 2x2 saat memasang Kantor Wali Kota](pratinjau/v62-pratinjau-petak.png) |
-| Geser atau ketuk bangunan untuk memindahkannya tanpa mereset level maupun koin. Lengkap dengan tombol **Urungkan Pindah (10 detik)**. | Petak hijau berarti lahan cocok, petak merah menandakan terhalang bangunan lain, sungai, atau area terkunci. |
+| ![Bundaran HI 3x3, Kantor Wali Kota tingkat 4, dan Klinik 2x2 berambulans](pratinjau/v62-bundaran-hi.png) | ![Konfirmasi Mode Pindah Rumah dengan biaya 53 koin](pratinjau/v62-pindah.png) |
+| Landmark **Bundaran HI** (`+8%` bisnis & `+120` ruang hijau), **Kantor Wali Kota** berevolusi mengikuti level, dan bangunan `2×2` baru berdampingan dengan bangunan lama. | Geser atau ketuk bangunan untuk memindahkannya tanpa mereset level maupun koin. Lengkap dengan tombol **Urungkan Pindah (10 detik)**. |
 
-| Panen Koin Emas di Atas Atap | Teaser Bangunan Terkunci (🔒) |
+| Pratinjau Hijau/Merah Multi-Petak | Panen Koin Emas di Atas Atap |
 | :---: | :---: |
-| ![Ikon koin emas menempel tepat di atas atap rumah dan toko](pratinjau/v62-koin-atap.png) | ![Menu Taman dengan Bundaran HI, Monas terkunci, dan Istana Presiden terkunci](pratinjau/v62-menu-terkunci.png) |
-| Koin muncul tiap 1 jam game (maks. 3 jam tersimpan). Ketuk atau geser jari untuk memanen koin sekaligus. | Teaser bangunan pasca-Natal (**Pabrik**, **PLTN**, **Monas**, **Istana Presiden**) tampil bergembok di menu gulir horizontal. |
+| ![Pratinjau hijau merah 2x2 saat memasang Kantor Wali Kota](pratinjau/v62-pratinjau-petak.png) | ![Ikon koin emas menempel tepat di atas atap rumah dan toko](pratinjau/v62-koin-atap.png) |
+| Petak hijau berarti lahan cocok, petak merah menandakan terhalang bangunan lain, sungai, atau area terkunci. | Koin muncul tiap 1 jam game (maks. 3 jam tersimpan). Ketuk atau geser jari untuk memanen koin sekaligus. |
 
-| Pajak RI Terpisah & Laporan APBD | Event Natal & Presiden Bima |
+| Teaser Bangunan Terkunci (🔒) | Pajak RI Terpisah & Laporan APBD |
 | :---: | :---: |
-| ![Menu Kelola kota menampilkan PPh 21, PPN dan PPh Badan, serta PBB-P2](pratinjau/v62-pajak-apbd.png) | ![Dialog Event Natal Presiden Bima bertopi Santa](pratinjau/v62-event-natal.png) |
-| **PPh 21** (warga), **PPN & PPh Badan** (bisnis), dan **PBB-P2** (bangunan) terpisah lengkap dengan *Catatan Pajak RI (Akuntansi)*. | Setiap **20–28 Desember**, Presiden Bima memakai topi Santa dan membagikan hadiah Natal + Pohon Natal kenangan tahunan. |
+| ![Menu Taman dengan Bundaran HI, Monas terkunci, dan Istana Presiden terkunci](pratinjau/v62-menu-terkunci.png) | ![Menu Kelola kota menampilkan PPh 21, PPN dan PPh Badan, serta PBB-P2](pratinjau/v62-pajak-apbd.png) |
+| Teaser bangunan pasca-Natal (**Pabrik**, **PLTN**, **Monas**, **Istana Presiden**) tampil bergembok di menu gulir horizontal. | **PPh 21** (warga), **PPN & PPh Badan** (bisnis), dan **PBB-P2** (bangunan) terpisah lengkap dengan *Catatan Pajak RI (Akuntansi)*. |
 
-| Suasana Salju Malam & Lampu Berkelip | Perkenalan Wali Kota (Tutorial 7 Langkah) |
+| Event Natal & Presiden Bima | Suasana Salju Malam & Lampu Berkelip |
 | :---: | :---: |
-| ![Suasana kota bersalju di malam hari dengan lampu Natal berkelip](pratinjau/v62-salju-malam.png) | ![Layar perkenalan Wali Kota dan Nama Kota di v6.2 live](pratinjau/v62-intro-walikota.png) |
-| Salju jatuh lembut & lampu warna-warni menyala saat malam (bisa dimatikan lewat mode hemat baterai di **Pengaturan**). | Mulai dari lahan kosong, isi sendiri nama wali kota & nama kota, dipandu Presiden Bima sampai kota hidup. |
+| ![Dialog Event Natal Presiden Bima bertopi Santa](pratinjau/v62-event-natal.png) | ![Suasana kota bersalju di malam hari dengan lampu Natal berkelip](pratinjau/v62-salju-malam.png) |
+| Setiap **20–28 Desember**, Presiden Bima memakai topi Santa dan membagikan hadiah Natal + Pohon Natal kenangan tahunan. | Salju jatuh lembut & lampu warna-warni menyala saat malam (bisa dimatikan lewat mode hemat baterai di **Pengaturan**). |
 
 ---
 
 ## Apa yang Baru (Riwayat Update)
 
-### `v6.2` · 21 Desember 2026 *(Versi Live)*
+### `v6.3` · 21 Desember 2026 *(Versi Live)*
+- **Perbaikan Tap & Drag Bangunan di iPhone (iOS Safari):** memperbaiki bug `lostpointercapture` yang kadang menelan ketukan di Safari iOS, memperlebar toleransi ketuk sentuh (`14px`), serta membungkus `setPointerCapture` dengan aman.
+- **3 Cara Drag-to-Build:** tarik bangunan langsung dari kartu menu bawah ke atas peta (termasuk drag diagonal sambil tetap bisa scroll horizontal), tahan-geser di peta (`220ms`), dan geser langsung bangunan pratinjau yang sedang terbuka untuk memindah titik letaknya.
+- **Pratinjau Merah Saat Koin Kurang / Terhalang:** walaupun koin belum cukup, sprite bangunan tetap tampil transparan di atas petak merah bersama tulisan **Pratinjau** & nominal **Koin kurang** (tombol **Bangun** terkunci otomatis) supaya bisa membayangkan posisinya dulu.
+
+### `v6.2` · 21 Desember 2026
 - **Pohon Natal Tahunan (Hadiah Event):** dihapus dari menu Level 1 & tidak bisa dibeli. Didapat 1× per tahun dari **Event Natal** atau **Surat Natal** (`surat-natal-2026`), dicatat per tahun (`christmasTree[YYYY]`), dilengkapi **plakat tahun kecil (`2026`, `2027`, dst.)**, 0 biaya & 0 koin, **gratis dipindah**, dan wajib **centang konfirmasi** sebelum bisa dibongkar.
 - **Lahan Seberang Sungai Terkunci (`y <= -6`):** ditandai tint sejuk & papan **`🔒 Seberang Sungai · Terkunci / Tunggu update berikutnya`** sampai siap dibuka pada update berikutnya (save V1 lama tetap aman).
 
@@ -105,4 +110,4 @@
 - **Kirim surat baru:** tambahkan objek di `surat.json` dengan `id` unik, lalu push ke `main`.
 - **Buka lahan seberang sungai:** ubah `NORTH_BANK_LOCKED = false` di `src/model.js`, naikkan versi, build, lalu push.
 - **Checklist rilis:** selalu perbarui bagian **Pratinjau Terbaru** & **Apa yang Baru** di `README.md` serta `PROGRESS.md` setiap kali merilis update.
-- **Pengujian otomatis (14/14 lulus pada `v6.2`):** `stage6-xmas-northlock`, `stage6-audio`, `stage6-move-and-coins`, `stage6-multitile`, `stage6-christmas-tax`, `step1-cozy`, `exploit-and-save`, `stage4`, `stage3`, `stage2`, `stage1`, `upgrade-v2`, `campaign`, dan `play` (dijalankan dengan Playwright & Chromium).
+- **Pengujian otomatis (15/15 lulus pada `v6.3`):** `stage6-drag-build`, `stage6-xmas-northlock`, `stage6-audio`, `stage6-move-and-coins`, `stage6-multitile`, `stage6-christmas-tax`, `step1-cozy`, `exploit-and-save`, `stage4`, `stage3`, `stage2`, `stage1`, `upgrade-v2`, `campaign`, dan `play` (dijalankan dengan Playwright & Chromium).

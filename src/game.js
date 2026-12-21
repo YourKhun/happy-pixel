@@ -141,7 +141,7 @@ function choose(t){
  const sz=newSize(t);
  let info=t==='road'?(navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
   t==='clear'?'Pilih bangunan atau jalan untuk dibongkar.':
-  types[t][2]+(sz>1?' (Ukuran '+sz+'×'+sz+': hijau = pas, merah = terhalang).':' Ketuk petak +.');
+  types[t][2]+(sz>1?' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).':'')+' Ketuk petak + atau tarik bangunan ke peta.';
  $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find','Cari lahan'):'',historyList.length?btn('undo','Urungkan'):'',btn('cancel','Selesai','primary'))+'</div><div id="tip">'+info+'</div>'
 }
 function openMission(){
