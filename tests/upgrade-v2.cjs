@@ -22,12 +22,12 @@ async function run(){
   await page.reload();await check();
   assert.equal(await page.evaluate(()=>JSON.stringify(state.cells)),before);
   assert.equal(await page.textContent('#stat0'),'4.600');
-  assert.match(await page.textContent('#dialog'),/sudah punya 1 rumah/);
+  assert.match(await page.textContent('#dialog'),/Kantor Wali Kota.*gratis/i);
   assert.equal(await page.locator('[data-do="guideSkip"]').count(),0);
   await tap('guideNext');await tap('cancel');await tap('settings');
   assert.match(await page.textContent('#dialog'),/Happy Pixel v\d+/);
   assert.equal(await page.locator('[data-do="reset"]').count(),0);
-  console.log('PASS: V2 saved city loaded in V4 at the right tutorial step and balance');
+  console.log('PASS: V2 saved city loaded in v6.1 at Kantor Wali Kota step with cells and balance untouched');
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e.message.slice(0,260),e.stack.split('\n').slice(-3));process.exitCode=1});

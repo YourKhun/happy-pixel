@@ -1,12 +1,47 @@
 'use strict';
 const APP_VERSION='__APP_VERSION__';
-const OFFLINE_MAX_MIN=480; // Maksimal 8 jam
-const OFFLINE_DAY_MINS=4.8; // 1 hari game (1440 mnt / 5 mnt per detik) = 4.8 menit nyata
+const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
+const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
+const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
 const LETTERS_CACHE_KEY='happy-pixel.letters';
 let letters=[],installPrompt=null,swReg=null,reloadingForUpdate=false,letterSyncTimer=0;
+let serverOffset=0,serverTimeReady=false;
+
+function trustedNow(){
+ return serverTimeReady?Math.round(Date.now()+serverOffset):Date.now();
+}
+function recordServerDate(res){
+ const hdr=res?.headers?.get?.('date');
+ if(!hdr)return false;
+ const ms=Date.parse(hdr);
+ if(!Number.isFinite(ms)||ms<1700000000000)return false;
+ serverOffset=ms-Date.now();
+ serverTimeReady=true;
+ return true;
+}
+// Cek waktu server hanya saat online; saat offline langsung lanjut tanpa hukuman.
+async function probeServerTime(timeoutMs=1200){
+ if(!online||typeof fetch!=='function'||navigator.onLine===false)return false;
+ try{
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const timer=setTimeout(()=>ctrl?.abort(),timeoutMs);
+  const res=await fetch('./surat.json',{method:'HEAD',cache:'no-store',signal:ctrl?.signal});
+  clearTimeout(timer);
+  return recordServerDate(res);
+ }catch{return false}
+}
+function hasClaimed(id){
+ return Array.isArray(state.claimed)&&state.claimed.includes(id);
+}
+function markClaimed(id){
+ if(!id)return;
+ if(!Array.isArray(state.claimed))state.claimed=[];
+ if(!state.claimed.includes(id))state.claimed.push(id);
+}
 
 function netPerMinute(m=city){
- return Math.max(0,m.netIncome)/OFFLINE_DAY_MINS;
+ const base=Number.isFinite(m.offlineDaily)?m.offlineDaily:Math.max(0,m.netIncome);
+ return Math.max(0,base)/OFFLINE_DAY_MINS;
 }
 function calcOfflineCoins(elapsedMs,m=city){
  if(!Number.isFinite(elapsedMs)||elapsedMs<=0)return {coins:0,minutes:0};
@@ -15,16 +50,27 @@ function calcOfflineCoins(elapsedMs,m=city){
  const coins=Math.floor(netPerMinute(m)*minutes);
  return {coins:Math.max(0,coins),minutes};
 }
-function applyOfflineEarnings(prevAt,now=Date.now()){
- if(!prevAt||now<=prevAt)return false;
- const {coins,minutes}=calcOfflineCoins(now-prevAt,city);
+function applyOfflineEarnings(prevAt,now=trustedNow()){
+ if(!prevAt)return false;
+ const floor=Math.max(prevAt,state.maxTime||0);
+ if(now<=floor)return false;
+ const {minutes:rawMins}=calcOfflineCoins(now-floor,city);
+ if(rawMins<1)return false;
+ let win=state.offlineDay;
+ if(!win||now-win.start>=86400000||now<win.start)win={start:now,minutes:0};
+ const avail=Math.max(0,OFFLINE_DAILY_CAP_MIN-win.minutes);
+ const granted=Math.min(rawMins,avail);
+ if(granted<1){state.offlineDay=win;return false}
+ const coins=Math.floor(netPerMinute(city)*granted);
  if(coins<=0)return false;
  const prev=state.offlineReward;
- const totalMin=Math.min(OFFLINE_MAX_MIN,(prev?.minutes||0)+minutes);
+ const totalMin=Math.min(OFFLINE_MAX_MIN,(prev?.minutes||0)+granted);
  const cap=Math.floor(netPerMinute(city)*OFFLINE_MAX_MIN);
  const totalCoins=Math.min(cap,(prev?.coins||0)+coins);
- if(totalCoins<=0)return false;
+ const addedMin=Math.max(0,totalMin-(prev?.minutes||0));
+ if(totalCoins<=(prev?.coins||0))return false;
  state.offlineReward={coins:totalCoins,minutes:totalMin};
+ state.offlineDay={start:win.start,minutes:Math.min(OFFLINE_DAILY_CAP_MIN,win.minutes+Math.max(1,addedMin))};
  return true;
 }
 function formatAway(minutes){
@@ -79,10 +125,7 @@ function initLetters(){
  try{bundled=normalizeLetters(JSON.parse($('letters')?.textContent||'[]'))}catch{}
  let cached=[];
  try{cached=normalizeLetters(JSON.parse(localValue(LETTERS_CACHE_KEY)||'[]'))}catch{}
- const merged=new Map();
- for(const l of bundled)merged.set(l.id,l);
- for(const l of cached)merged.set(l.id,l);
- letters=[...merged.values()];
+ letters=online&&cached.length?cached:bundled;
  if(!letters.length)letters=[{id:'surat-1',judul:'Untuk kamu',tanggal:'',isi:state?.note||greeting}];
 }
 function allLetters(){
@@ -103,7 +146,7 @@ function markLetterRead(id){
  }
 }
 async function syncLetters(silent=false){
- if(!online||typeof fetch!=='function')return false;
+ if(!online||typeof fetch!=='function'||navigator.onLine===false)return false;
  try{
   const res=await fetch('./surat.json',{cache:'no-store'});
   if(!res.ok)return false;
@@ -138,9 +181,26 @@ function openMail(activeId){
   (!afterRead.has(l.id)?'<b class="letterNew">Baru</b>':'')+'</button>'
  ).join('')+'</div>':'';
  const head=current.tanggal?'<small class="letterDate">'+esc(current.tanggal)+'</small>':'';
+ let giftBox='';
+ if(current.id.startsWith('surat-natal-')&&state.tutorial==='done'&&!storageBlocked){
+  const m=/^surat-natal-(\d{4})$/.exec(current.id);
+  const ev=typeof activeEvent==='function'?activeEvent():null;
+  const yr=m?Number(m[1]):(ev?.kind==='natal'?ev.year:0);
+  if(yr){
+   const claimed=typeof christmasTreeClaimed==='function'&&christmasTreeClaimed(yr,state);
+   const pendYr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
+   if(ev?.kind==='natal'&&ev.year===yr&&!claimed){
+    giftBox='<div class="note"><small>HADIAH EVENT NATAL '+yr+'</small><p>Dapatkan <b>+500 koin</b> dan <b>Pohon Natal '+yr+'</b> berplakat tahun (gratis dipindah, 1× per tahun).</p>'+btn('claimNatal',art('gift',22)+'Ambil hadiah &amp; Pohon Natal '+yr,'primary wide')+'</div>';
+   }else if(pendYr===yr){
+    giftBox='<div class="note"><small>HADIAH SUDAH DIKLAIM</small><p>Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.</p>'+btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+yr,'primary wide')+'</div>';
+   }else if(claimed){
+    giftBox='<div class="note"><small>Hadiah Pohon Natal '+yr+' sudah diklaim ♡</small></div>';
+   }
+  }
+ }
  show(list.length>1?'Surat untuk '+esc(state.mayor):esc(current.judul),'mail',
   tabs+head+(list.length>1?'<h3>'+esc(current.judul)+'</h3>':'')+
-  '<p class="letter">'+esc(current.isi)+'</p>'+
+  '<p class="letter">'+esc(current.isi)+'</p>'+giftBox+
   actions(btn('close','Simpan di hati ♡','primary')));
 }
 

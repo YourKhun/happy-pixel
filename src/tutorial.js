@@ -48,16 +48,24 @@ function presidentPortrait(){
   rect(25,26,6,2,outline);rect(27,31,2,3,shade);rect(26,33,4,1,'#c3734c');
   rect(22,37,11,2,'#813844');rect(24,39,7,1,'#a84b3b');rect(23,37,9,1,cream);
   dot(21,36,hair);dot(33,36,hair);
-  // Peci
-  poly([[10,18],[11,10],[14,6],[22,4],[34,4],[41,6],[44,9],[46,18]],'#222036',outline);
-  poly([[13,10],[16,7],[22,6],[34,6],[41,8],[39,10]],'#45405a');
-  rect(13,11,29,5,'#343047');rect(14,12,5,4,'#413d58');
-  rect(11,17,34,2,outline);rect(16,19,24,1,'#a95f42');
+  // Peci (or festive Santa hat during Christmas!)
+  if(typeof isChristmas==='function'&&isChristmas()){
+   poly([[10,17],[13,7],[24,2],[38,3],[44,8],[46,17]],'#d9323f',outline);
+   poly([[14,8],[24,4],[36,5],[39,9]],'#ff5a62');
+   rect(10,14,36,5,outline);rect(11,15,34,3,'#fffef6');rect(12,17,32,1,'#d9e6f2');
+   oval(45,10,4,4,outline);oval(45,10,3,3,'#fffef6');dot(44,9,'#ffffff');
+  }else{
+   poly([[10,18],[11,10],[14,6],[22,4],[34,4],[41,6],[44,9],[46,18]],'#222036',outline);
+   poly([[13,10],[16,7],[22,6],[34,6],[41,8],[39,10]],'#45405a');
+   rect(13,11,29,5,'#343047');rect(14,12,5,4,'#413d58');
+   rect(11,17,34,2,outline);rect(16,19,24,1,'#a95f42');
+  }
  })
 }
 
 const guideSteps=[
  {title:'Jalan pertama',tools:['road'],count:1},
+ {title:'Kantor Wali Kota',tools:['hall'],count:1},
  {title:'Tiga rumah',tools:['home'],count:3},
  {title:'Air dan listrik',tools:['water','power'],count:2},
  {title:'Toko roti',tools:['shop'],count:1},
@@ -65,7 +73,7 @@ const guideSteps=[
  {title:'Klinik',tools:['clinic'],count:1}
 ];
 let guideTarget=null;
-const tutorialModalLocked=()=>panel==='president'&&!!guideGoal();
+const tutorialModalLocked=()=>panel==='president'&&(!state.named||!!guideGoal());
 
 // Derive progress from connected buildings, including those built before this update.
 function guideGoal(){
@@ -81,37 +89,50 @@ function guideGoal(){
 }
 function updateGuideBadge(){
  const el=$('presidentGuide');
- const goal=state.tutorial==='active'?guideGoal():null;
+ const goal=state.tutorial==='active'?(state.named?guideGoal():{tool:'road',count:1,progress:0,intro:true}):null;
  el.hidden=!goal;
  if(!goal)return;
- const label=(goal.tool==='home'?'Rumah':types[goal.tool][0])+(goal.count>1?' '+goal.progress+'/'+goal.count:'');
+ const label=goal.intro?'Kenalan dulu':(goal.tool==='home'?'Rumah':types[goal.tool][0])+(goal.count>1?' '+goal.progress+'/'+goal.count:'');
  if(el.dataset.label===label)return;
  el.dataset.label=label;
  el.setAttribute('aria-label','Panduan Presiden · '+label);
  el.innerHTML=art('president',32)+'<span>'+label+'</span><b>?</b>'
 }
-function guideSites(){
+function guideSites(w=1){
  const spots=new Map();
  for(const k of city.net){
   const b=state.cells[k];
+  if(!b)continue;
   for(const [i,j] of dirs){
-   const x=b.x+i,y=b.y+j;
-   if(inside(x,y)&&!river(x,y)&&!state.cells[key(x,y)])spots.set(key(x,y),[x,y])
+   const tx=b.x+i,ty=b.y+j;
+   for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
+    const ax=tx-dx,ay=ty-dy,ak=key(ax,ay);
+    if(spots.has(ak))continue;
+    let ok=true;
+    for(let ox=0;ox<w&&ok;ox++)for(let oy=0;oy<w&&ok;oy++){
+     const cx=ax+ox,cy=ay+oy;
+     if(!inside(cx,cy)||river(cx,cy)||lockedLand(cx,cy,state)||city.occ.has(key(cx,cy)))ok=false;
+    }
+    if(ok)spots.set(ak,[ax,ay]);
+   }
   }
  }
- return [...spots.values()].sort(([x,y],[i,j])=>Math.hypot(x,y)-Math.hypot(i,j))
+ return [...spots.values()].sort(([x,y],[i,j])=>Math.hypot(x+(w-1)/2,y+(w-1)/2)-Math.hypot(i+(w-1)/2,j+(w-1)/2))
 }
 function nextGuideAction(goal){
- const sites=guideSites();
  if(goal.tool==='road'){
   const starter=[[-2,0],[-1,0],[0,0],[1,0]];
-  const ready=starter.every(([x,y])=>!state.cells[key(x,y)])&&state.money>=4*types.road[1];
+  const ready=starter.every(([x,y])=>!city.occ.has(key(x,y)))&&state.money>=4*types.road[1];
   return {tool:'road',road:ready?starter:null}
  }
+ const w=newSize(goal.tool),sites=guideSites(w),sites1=w>1?guideSites(1):sites;
  const missing=goal.count-goal.progress+guideSteps.length-1-goal.index;
- if(sites.length===0)return {tool:'clear',blocked:true};
+ if(sites.length===0){
+  if(sites1.length>0)return {tool:'road',extension:true,road:[sites1[0]]};
+  return {tool:'clear',blocked:true};
+ }
  // Keep an exit open when a player starts with just one road segment.
- if(sites.length===1&&missing>1)return {tool:'road',extension:true,road:sites};
+ if(sites1.length===1&&missing>1)return {tool:'road',extension:true,road:sites1};
  return {tool:goal.tool,spot:sites[0]}
 }
 function guideSpeech(goal,action){
@@ -122,28 +143,61 @@ function guideSpeech(goal,action){
   case 'road':return action.road?
     'Selamat datang, Wali Kota '+mayor+'! Aku siapkan jalur 4 ruas. Periksa biayanya, lalu pilih <b>Bangun</b>. Nanti, tahan dan tarik untuk menyambung jalan.':
     'Wali Kota '+mayor+', ketuk lahan kosong untuk satu ruas jalan. Untuk jalan panjang, tahan lalu tarik. Pilih <b>Bangun</b> setelah melihat biayanya.';
-  case 'home':return (goal.progress?'Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.':'Jalan sudah siap! Mari bangun <b>3 rumah</b> di tepi jalan.')+
+  case 'hall':return 'Jalan sudah siap! Bangunan pertamamu adalah <b>Kantor Wali Kota</b> (ukuran 2×2, <b>gratis</b>) yang tampilannya ikut naik bersama level kota. Ketuk petak kuning (hijau berarti pas), lalu pilih <b>Bangun</b>.';
+  case 'home':return (goal.progress?'Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.':'Kantor Wali Kota sudah berdiri! Mari bangun <b>3 rumah</b> di tepi jalan.')+
     ' Ketuk petak kuning, lalu pilih <b>Bangun</b> untuk setiap rumah.';
   case 'water':return goal.progress?'Listrik sudah tersedia. Bangun <b>menara air</b> agar warga mendapat air bersih.':
     'Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>menara air</b> di tepi jalan.';
   case 'power':return 'Air sudah mengalir. Sekarang bangun <b>PLTB</b>. Kincir anginnya menghasilkan listrik untuk rumah warga.';
   case 'shop':return 'Warga perlu pekerjaan. Buka <b>toko roti</b> di tepi jalan untuk menyediakan 15 lapangan kerja dan menambah pemasukan kota.';
   case 'park':return 'Sepulang kerja, warga butuh tempat bersantai. Bangun <b>taman</b> dengan pohon sakura di dekat rumah mereka.';
-  case 'clinic':return 'Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> agar warga bisa berobat di kota sendiri.';
+  case 'clinic':return 'Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> (2×2) agar warga bisa berobat di kota sendiri.';
  }
+}
+function submitIntro(){
+ const mayor=$('introMayor')?.value.trim()||'';
+ const name=$('introCity')?.value.trim()||'';
+ const err=$('introErr');
+ if(!mayor||!name){
+  if(err)err.textContent=!mayor?'Isi nama wali kota dulu, ya!':'Isi nama kotamu dulu, ya!';
+  (!mayor?$('introMayor'):$('introCity'))?.focus();
+  return
+ }
+ state.mayor=mayor.slice(0,24);
+ state.name=name.slice(0,22);
+ state.named=true;
+ changed();ding(true);
+ openGuide();
 }
 function openGuide(){
  if(pending)return;
  closeDialog();choose(null);$('toast').hidden=true;
+ if(!state.named){
+  panel='president';
+  $('shade').classList.add('presidentDialog');
+  $('shade').hidden=false;
+  const dots=guideSteps.map(()=>'<i></i>').join('');
+  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
+   '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><div class="progressDots">'+dots+'</div><small>Mulai</small></div>'+
+   '<h2 id="dialogTitle">Halo, Wali Kota!</h2><p>Kenalan dulu sebelum membangun kota! Siapa namamu dan apa nama kotamu?</p>'+
+   '<div class="introForm"><label>Nama wali kota<input id="introMayor" maxlength="24" autocomplete="off" placeholder="Masukkan namamu…" value="'+esc(state.mayor)+'"></label>'+
+   '<label>Nama kota<input id="introCity" maxlength="22" autocomplete="off" placeholder="Contoh: Kota Bahagia…" value="'+esc(state.name===GAME_TITLE?'':state.name)+'"></label>'+
+   '<small id="introErr" class="minus" aria-live="polite"></small></div></div></div>'+
+   '<div class="presidentActions">'+btn('guideIntro','Mulai membangun','primary')+'</div>';
+  for(const id of ['introMayor','introCity'])$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitIntro()}});
+  return;
+ }
  const goal=guideGoal(),action=goal&&nextGuideAction(goal);
  const completed=!goal;
  state.tutorial=completed?'done':'active';updateGuideBadge();save();
  const step=completed?guideSteps.length:goal.index+1;
  const title=completed?'Kota kita siap!':action.extension||action.blocked?'Perluas jalan':goal.title;
- let text=completed?'Terima kasih, Wali Kota '+esc(state.mayor)+'! Tiga rumah, air, listrik, toko, taman, dan klinik sudah terhubung. Sekarang kota ini milikmu. Lihat <b>Misi</b> untuk tantangan berikutnya.':guideSpeech(goal,action);
+ const bonusNote=hasClaimed('tutorial-bonus')?' Aku juga sudah kirim dana pembukaan kota <b>+1.000 koin</b> untuk modalmu berkembang.':'';
+ let text=completed?'Terima kasih, Wali Kota '+esc(state.mayor)+'! Kantor Wali Kota, tiga rumah, air, listrik, toko, taman, dan klinik sudah terhubung.'+bonusNote+' Sekarang kota ini milikmu. Lihat <b>Misi</b> untuk tantangan berikutnya.':guideSpeech(goal,action);
  let main=btn('close','Lanjut bermain','primary');
  if(!completed){
-  const cost=types[action.tool][1]*(action.road?.length||1);
+  let cost=0;
+  for(let i=0;i<(action.road?.length||1);i++)cost+=buildCost(state,action.tool,i);
   const low=state.money<cost;
   const label=action.road?'Lihat jalur':action.blocked?'Pilih bangunan':'Pilih '+types[action.tool][0];
   if(low)text+=' Koin belum cukup. '+(objective(state,city)?.ready?'Ambil hadiah misi dahulu.':'Periksa anggaran di Kelola.');
@@ -155,24 +209,25 @@ function openGuide(){
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><div class="progressDots">'+steps+'</div><small>'+step+' / 6</small></div>'+
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><div class="progressDots">'+steps+'</div><small>'+step+' / '+guideSteps.length+'</small></div>'+
   '<h2 id="dialogTitle">'+title+'</h2><p>'+text+'</p></div></div>'+
   '<div class="presidentActions">'+main+'</div>';
 }
 function resumeGuide(){
  if(state.tutorial!=='active'||storageBlocked)return;
- if(!guideGoal()){state.tutorial='done';updateGuideBadge();save();return}
+ if(state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save();return}
  openGuide()
 }
 function focusGuideSpot(pt){
  guideTarget=pt;
  [camera.x,camera.y]=coords(...pt);
  cursor=null;
+ const w=mode?newSize(mode):1;
  // Keep the target clear of the construction tray on short landscape screens.
  const ceiling=$('presidentGuide').getBoundingClientRect().bottom;
  const buildBox=$('build').getBoundingClientRect();
  const floor=buildBox.height?buildBox.top:innerHeight;
- const aim=Math.min(innerHeight*.5,(ceiling+floor)*.5,floor-42);
+ const aim=Math.min(innerHeight*.5,(ceiling+floor)*.5,floor-(w>1?52:42));
  camera.y+=(innerHeight*.5-aim)*screen.height/innerHeight;
 }
 function followGuide(){
@@ -190,7 +245,12 @@ function afterGuideBuild(previous,t,extended=false){
  if(state.tutorial!=='active'||!previous)return false;
  const next=guideGoal();
  if(!next||next.index!==previous.index||next.tool!==previous.tool||(t==='road'&&extended)||(next.progress>previous.progress&&next.tool!==t)){
-  if(!next){ding(true);celebrate()}
+  if(!next){
+   if(typeof hasClaimed==='function'&&!hasClaimed('tutorial-bonus')){
+    markClaimed('tutorial-bonus');state.money+=1000;historyList=[];changed();
+   }
+   ding(true);celebrate()
+  }
   openGuide();return true
  }
  if(next.tool===t&&next.progress>previous.progress){
@@ -203,9 +263,14 @@ function afterGuideBuild(previous,t,extended=false){
 }
 function drawGuideTarget(){
  if(!guideTarget||panel||state.tutorial!=='active'||stroke.length)return;
+ const w=mode?newSize(mode):1;
+ for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
+  const [tx,ty]=project(guideTarget[0]+dx,guideTarget[1]+dy);
+  const dm=[[tx,ty-23],[tx+46,ty],[tx,ty+23],[tx-46,ty]];
+  poly(dm,dx===0&&dy===0?'#fff07287':'#7cf07866',dx===0&&dy===0?'#8d521c':'#247a38');
+  path([...dm,dm[0]],dx===0&&dy===0?'#fff59c':'#a8ffa2',2);
+ }
  const [x,y]=project(...guideTarget);
- const a=[[x,y-23],[x+46,y],[x,y+23],[x-46,y]];
- poly(a,'#fff07287','#8d521c');path([...a,a[0]],'#fff59c',2);
  oval(x,y,11,11,'#783f2c');oval(x,y,10,10,'#ffb025');oval(x,y-1,9,8,'#ffdb46');
  rect(x-6,y-2,13,4,'#713b2e');rect(x-2,y-6,4,13,'#713b2e');
  const top=y-23+Math.round(Math.sin(time*4)*2);

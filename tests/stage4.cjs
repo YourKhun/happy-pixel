@@ -16,7 +16,7 @@ const MIME={
 
 function startTestServer(){
  const state={
-  surat:fs.readFileSync('surat.json','utf8'),
+  surat:JSON.stringify([{id:'surat-1',judul:'Untuk kamu',tanggal:'Hari pertama',isi:'Kalau aku bisa membangun satu kota dari nol, hal pertama yang kucari tetap rumah di sebelahmu. ♡'}]),
   sw:fs.readFileSync('sw.js','utf8'),
   html:fs.readFileSync('index.html','utf8')
  };
@@ -91,7 +91,7 @@ async function run(){
 
   // Dismiss tutorial by setting up a profitable city (simulating completed tutorial) & reading surat-1
   await p.evaluate(()=>{
-   state.tutorial='done';
+   state.tutorial='done';state.named=true;state.mayor='Nara';
    state.cells={
     '0,0':{x:0,y:0,t:'road',l:1},
     '1,0':{x:1,y:0,t:'road',l:1},
@@ -107,8 +107,8 @@ async function run(){
    closeDialog();changed();
   });
   await p.waitForFunction(()=>savePending===0);
-  const netInc=await p.evaluate(()=>city.netIncome);
-  assert(netInc>0,'Test city should have positive netIncome, got '+netInc);
+  const netInc=await p.evaluate(()=>city.offlineDaily);
+  assert(netInc>0,'Test city should have positive offlineDaily, got '+netInc);
 
   // Read surat-1 -> unread dot hides
   await tap('mail');
@@ -136,14 +136,17 @@ async function run(){
   const simulateClosedFor=async msAgo=>{
    await p.evaluate(async ms=>{
     loaded=false; // Prevent pagehide from overwriting the simulated past close time
-    state.lastPlayedAt=Date.now()-ms;
+    const past=Date.now()-ms;
+    state.lastPlayedAt=past;
+    state.maxTime=past;
+    state.offlineDay=null;
     await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,slot);tx.oncomplete=res;tx.onerror=rej});
     try{localStorage.removeItem(recoveryKey)}catch{}
    },msAgo);
   };
 
   // 4. Test Offline Coins: 10 minutes away -> popup -> 1-time claim -> reload no duplicate
-  const expected10=await p.evaluate(()=>Math.floor((Math.max(0,city.netIncome)/4.8)*10));
+  const expected10=await p.evaluate(()=>Math.floor(netPerMinute(city)*10));
   assert(expected10>0,'Expected >0 coins for 10 min');
   await simulateClosedFor(10*60*1000+15000);
   await p.reload();
@@ -170,7 +173,7 @@ async function run(){
   console.log('PASS: Offline coins 10 min (+'+expected10+'), single-claim enforced across reloads');
 
   // 5. Test 8-hour cap (24 hours away -> capped at 8 hours)
-  const expected8h=await p.evaluate(()=>Math.floor((Math.max(0,city.netIncome)/4.8)*480));
+  const expected8h=await p.evaluate(()=>Math.floor(netPerMinute(city)*480));
   const before8h=await p.evaluate(()=>state.money);
   await simulateClosedFor(24*60*60*1000);
   await p.reload();
@@ -182,21 +185,26 @@ async function run(){
   assert.equal(await p.evaluate(()=>state.money),before8h+expected8h);
   console.log('PASS: Offline coins capped strictly at 8 hours (+'+expected8h+')');
 
-  // 5b. Test minimize -> resume via visibilitychange (no reload)
+  // 5b. Test minimize -> resume via visibilitychange while offline (no punishment!)
   const beforeVis=await p.evaluate(()=>state.money);
-  const expected5=await p.evaluate(()=>Math.floor((Math.max(0,city.netIncome)/4.8)*5));
-  await p.evaluate(()=>{
+  const expected5=await p.evaluate(()=>Math.floor(netPerMinute(city)*5));
+  await ctx.setOffline(true);
+  await p.evaluate(async()=>{
+   serverTimeReady=false;
    const realNow=Date.now;
-   const t0=realNow();
-   Object.defineProperty(document,'hidden',{value:true,configurable:true});
+   const t0=Math.max(realNow(),state.maxTime||0)+1000;
    Date.now=()=>t0;
+   Object.defineProperty(document,'hidden',{value:true,configurable:true});
    document.dispatchEvent(new Event('visibilitychange'));
-   Object.defineProperty(document,'hidden',{value:false,configurable:true});
+   await new Promise(r=>setTimeout(r,30));
    Date.now=()=>t0+(5*60*1000+5000);
+   Object.defineProperty(document,'hidden',{value:false,configurable:true});
    document.dispatchEvent(new Event('visibilitychange'));
+   await new Promise(r=>setTimeout(r,60));
    Date.now=realNow;
   });
-  assert.equal(await p.evaluate(()=>panel),'offline','Returning from minimize should open offline popup');
+  await ctx.setOffline(false);
+  assert.equal(await p.evaluate(()=>panel),'offline','Returning from minimize offline should open offline popup');
   assert.equal(await p.evaluate(()=>state.offlineReward.coins),expected5);
   await tap('claimOffline');
   await p.waitForFunction(()=>savePending===0);
@@ -206,7 +214,7 @@ async function run(){
   // 6. Test non-negative offline coins (negative netIncome -> 0, no popup)
   await p.evaluate(async()=>{
    state.bus=true;state.festival=true;state.tax=4;changed();
-   if(city.netIncome>=0)throw Error('Expected negative netIncome');
+   if(city.offlineDaily>0)throw Error('Expected 0 offlineDaily, got '+city.offlineDaily);
   });
   await p.waitForFunction(()=>savePending===0);
   const moneyNeg=await p.evaluate(()=>state.money);
@@ -230,8 +238,10 @@ async function run(){
   console.log('PASS: Full offline reload works via Service Worker with saved city and cached letters');
 
   // 8. Test Service Worker auto-update without losing save!
-  srv.state.html=srv.state.html.replaceAll("APP_VERSION='v5'","APP_VERSION='v5.1'");
-  srv.state.sw=srv.state.sw.replace("happy-pixel-v5","happy-pixel-v5.1");
+  const curVer=await p.evaluate(()=>APP_VERSION);
+  const nextVer=curVer+'.9';
+  srv.state.html=srv.state.html.replaceAll("APP_VERSION='"+curVer+"'","APP_VERSION='"+nextVer+"'");
+  srv.state.sw=srv.state.sw.replace('happy-pixel-'+curVer,'happy-pixel-'+nextVer);
   const navPromise=p.waitForNavigation({timeout:10000});
   await p.evaluate(async()=>{
    const reg=await navigator.serviceWorker.getRegistration();
@@ -239,10 +249,10 @@ async function run(){
   });
   await navPromise;
   await waitReady(p);
-  assert.equal(await p.evaluate(()=>APP_VERSION),'v5.1','Auto-update should activate v5.1');
+  assert.equal(await p.evaluate(()=>APP_VERSION),nextVer,'Auto-update should activate '+nextVer);
   assert.equal(await p.evaluate(()=>state.money),moneyNeg,'Save money must survive SW auto-update');
   assert.equal(await p.evaluate(()=>Object.keys(state.cells).length),9,'Save buildings must survive SW auto-update');
-  console.log('PASS: Service Worker auto-update upgraded v5 -> v5.1 with save 100% intact');
+  console.log('PASS: Service Worker auto-update upgraded '+curVer+' -> '+nextVer+' with save 100% intact');
 
   assert.deepEqual(errors,[]);
  }finally{

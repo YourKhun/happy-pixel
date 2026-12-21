@@ -18,7 +18,7 @@ function iconCanvas(id){
   round(x-7,y+4,15,10,brown,3);round(x-6,y+5,13,8,shade,3);round(x-5,y+5,9,7,c);
   arch(x,y,6,shade);oval(x-1,y-1,4,4,c);rect(x-3,y-3,3,2,'#fff8e5');
  }
- if(['flat','cafe','office','power','water','school','fountain','love'].includes(id)){
+ if(['flat','cafe','office','power','water','school','fountain','love','xmas_tree'].includes(id)){
   const pic=imageOf(100,150,50,120,()=>{
    objectTile(id,1,0,0);if(id==='power')wind(0,-42,.35);
   });
@@ -72,6 +72,15 @@ function iconCanvas(id){
    arch(16,16,13,'#ee921e');oval(16,14,11,10,gold);rect(9,7,5,2,'#fff990');
    for(let x of [10,20]){rect(x,12,3,5,brown);rect(x-2,18,5,2,'#f5863f')}
    path([[12,20],[14,22],[17,22],[20,19]],brown,2);break;
+  case 'happy_ok':
+   arch(16,16,13,'#d79c47');oval(16,14,11,10,'#ffe084');rect(9,7,5,2,'#fff8bd');
+   for(let x of [10,20]){rect(x,13,3,4,brown);rect(x-1,18,4,1,'#e69a5c')}
+   rect(12,21,8,2,brown);break;
+  case 'happy_bad':
+   arch(16,16,13,'#c4443b');oval(16,14,11,10,'#ff7f66');rect(9,7,5,2,'#ffbe9e');
+   line(9,10,13,12,brown,2);line(22,10,18,12,brown,2);
+   for(let x of [10,20])rect(x,13,3,4,brown);
+   path([[11,22],[14,20],[17,20],[20,22]],brown,2);break;
   case 'sun':
    for(let a=0;a<8;a++){
     const p=n=>[15+n*Math.cos(a*.7854),15+n*Math.sin(a*.7854)];
@@ -115,6 +124,11 @@ function iconCanvas(id){
    for(let [x,y,r] of [[10,13,5],[19,13,6],[15,9,6]])oval(x,y,r,r,'#83ce47');
    rect(11,6,6,3,'#c0ee5b');rect(6,12,4,2,'#c0ee5b');
    flower(24,26,'#ff7697');break;
+  case 'move':
+   // Four-way directional move arrows in crisp pixel style
+   poly([[16,2],[22,9],[18,9],[18,14],[23,14],[23,10],[30,16],[23,22],[23,18],[18,18],[18,23],[22,23],[16,30],[10,23],[14,23],[14,18],[9,18],[9,22],[2,16],[9,10],[9,14],[14,14],[14,9],[10,9]],'#4ec7d8',brown);
+   rect(15,6,2,20,'#9ef6ff');rect(6,15,20,2,'#9ef6ff');
+   rect(15,15,2,2,white);break;
   case 'clear':
    round(3,20,21,9,brown,3);for(let x of [8,14,20]){oval(x,24,2,2,'#a4a4a7');dot(x,24,brown)}
    framed(4,14,20,8,'#f79f1c');framed(8,6,12,11,'#93e0f5');framed(6,5,15,4,gold);
@@ -141,6 +155,58 @@ function iconCanvas(id){
   case 'pencil':
    line(6,21,21,6,brown,7);line(8,21,21,8,gold,5);line(19,9,22,6,red,5);line(5,26,9,22,brown,3);break;
   case 'heart':heart(14,14,4);break;
+  case 'gift':
+   framed(5,11,22,17,'#eb4b57');rect(14,12,4,15,'#ffdc5e');rect(6,18,20,3,'#ffdc5e');
+   framed(3,8,26,6,'#ff6670');rect(14,9,4,4,'#ffe77a');
+   oval(12,6,4,3,brown);oval(12,6,3,2,'#ffdc5e');
+   oval(20,6,4,3,brown);oval(20,6,3,2,'#ffdc5e');
+   oval(16,7,2,2,'#fff3a8');break;
+  case 'hall':
+   framed(3,14,26,15,'#ffefc0');
+   for(const x of [6,11,19,24])framed(x,15,3,13,'#fff8de');
+   framed(13,20,6,9,'#9f5a38');dot(17,24,gold);
+   poly([[2,15],[16,7],[30,15]],'#f05e42',brown);
+   poly([[5,14],[16,8],[27,14]],'#ff9459');
+   oval(16,12,3,3,brown);oval(16,12,2,2,'#fff7cf');dot(16,11,brown);
+   rect(15,1,2,7,brown);rect(17,2,6,2,red);rect(17,4,6,2,white);
+   rect(2,28,28,2,brown);break;
+  case 'bundaran_hi':
+   oval(16,24,14,6,brown);oval(16,23,13,5,'#fff4d8');oval(16,23,11,4,'#2ec6d6');oval(16,23,7,2,'#82f4fc');
+   framed(13,11,6,13,'#f5e5c0');rect(14,12,2,11,'#fff9e4');
+   rect(12,6,3,5,brown);rect(17,5,3,6,brown);
+   line(12,8,9,4,brown,2);line(19,7,23,3,brown,2);
+   dot(13,5,'#b9a57c');dot(18,4,'#b9a57c');
+   line(8,22,12,18,'#9ef8ff',1);line(24,22,20,18,'#9ef8ff',1);break;
+  case 'factory_s':
+   framed(20,4,6,13,'#b56555');rect(21,5,2,11,'#e2896a');rect(20,7,6,2,white);
+   oval(24,2,3,2,'#b8c2cc');oval(27,3,2,2,'#dce4eb');
+   framed(4,14,24,14,'#d58667');rect(5,15,16,12,'#eca37d');
+   poly([[4,14],[10,9],[10,14],[16,9],[16,14],[22,9],[22,14]],'#6f7b8e',brown);
+   for(const x of [7,13,19])framed(x,18,4,5,sky);
+   rect(3,27,26,2,brown);break;
+  case 'pltn':
+   poly([[6,27],[9,8],[19,8],[22,27]],'#d6dfe6',brown);
+   poly([[8,26],[10,9],[16,9],[17,26]],'#eef4f8');
+   rect(9,10,10,2,'#ff6657');
+   oval(23,21,7,7,brown);oval(23,21,6,6,'#5298bd');oval(22,19,4,4,'#83d1eb');
+   poly([[14,14],[11,20],[14,20],[12,25],[17,18],[14,18]],gold,brown);
+   rect(3,27,26,2,brown);break;
+  case 'monas':
+   poly([[16,2],[19,7],[16,9],[13,7]],gold,brown);dot(16,5,'#fff9b8');
+   poly([[14,9],[18,9],[19,21],[13,21]],'#fff8e8',brown);rect(15,10,2,11,'#e6e3d5');
+   poly([[8,20],[24,20],[21,24],[11,24]],'#fff5dc',brown);
+   framed(7,24,18,4,'#e3d7bc');rect(4,28,24,2,brown);break;
+  case 'istana_presiden':
+   rect(15,2,2,6,brown);rect(17,2,6,2,red);rect(17,4,6,2,white);
+   poly([[6,13],[16,7],[26,13]],'#fff8e8',brown);
+   framed(4,13,24,13,'#fff9eb');
+   for(const x of [7,11,15,19,23])rect(x,14,2,11,'#d5cbb8');
+   rect(14,19,4,6,'#b37447');
+   rect(3,25,26,3,'#67bf57');rect(2,27,28,2,brown);break;
+  case 'lock':
+   oval(16,11,6,7,brown);oval(16,11,4,5,'#f7e6c4');rect(9,13,14,15,'#ffdf78');
+   framed(8,13,16,14,'#f0b33a');rect(10,15,12,10,'#ffdb63');
+   oval(16,19,2,2,brown);rect(15,20,2,4,brown);break;
   case 'center':
    arch(16,16,10,white);oval(16,16,4,4,'#db514c');
    for(let i of [2,23]){rect(15,i,3,7,brown);rect(i,15,7,3,brown)}break;

@@ -36,6 +36,7 @@ async function run(){
    return value(()=>readSlot())
   };
   assert.equal(await p.locator('[data-do="guideSkip"]').count(),0);
+  await p.fill('#introMayor','Nara');await p.fill('#introCity','Happy Pixel');await tap('guideIntro');
   await tap('guideNext');await tap('close');await tap('cancel');
   const data=await stored();
   assert.equal(data.name,'Happy Pixel');assert.equal(data.money,5000);assert.equal(data.pop,0);
@@ -52,7 +53,7 @@ async function run(){
   }
   await tap('group-Jalan');await tile(2,0);await tap('confirmBuild');
   assert.equal((await stored()).cells['2,0'].t,'road');
-  await tap('guideNext');await tile(2,-1);await tap('confirmBuild');
+  await tap('guideNext');await tap('cancel');await tap('group-Hunian');await tile(2,-1);await tap('confirmBuild');
   const before=await stored();
   assert.equal(before.cells['2,-1'].t,'home');assert.equal(before.money,4600);
   await p.close();p=await start();

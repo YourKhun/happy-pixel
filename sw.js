@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='happy-pixel-v5';
+const CACHE='happy-pixel-v6.2';
 const ASSETS=[
  './',
  './index.html',
@@ -7,7 +7,8 @@ const ASSETS=[
  './surat.json',
  './icons/icon-192.png',
  './icons/icon-512.png',
- './icons/icon-maskable-512.png'
+ './icons/icon-maskable-512.png',
+ './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install',event=>{

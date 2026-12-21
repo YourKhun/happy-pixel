@@ -31,7 +31,7 @@ async function run(){
   const cell=async(i,j,dy=0)=>p.touchscreen.tap(...await point(i,j,dy));
   const ready=async()=>{await p.waitForSelector('#clock strong');await p.waitForFunction(()=>![...document.body.children].some(e=>e.tagName==='DIV'&&!e.id&&e.style.zIndex==='99999'),null,{timeout:6000});await wait(120)};
   const r=await p.goto(target);if(/^http/.test(target))assert.equal(r.status(),200);
-  await ready();await tap('guideNext');await tap('close');await tap('cancel');await city(5000,0);
+  await ready();await p.fill('#introMayor','Nara');await p.fill('#introCity','Happy Pixel');await tap('guideIntro');await tap('guideNext');await tap('close');await tap('cancel');await city(5000,0);
   assert((await p.locator('#landscape').getAttribute('aria-label'))==='Layar penuh');
   await tap('group-Jalan');await drag([380,157],[506,198]);
   const a=await city(5000,0);assert(a.camera.x<-80);assert(a.camera.y<-30);
@@ -55,7 +55,7 @@ async function run(){
   await tap('close');await city(5000,0);
   await drag(await point(-2,0),await point(1,0),380);
   await tap('confirmBuild');await city(4800,4,'president');
-  await tap('guideNext');await tap('center');await wait(110);
+  await tap('guideNext');await tap('cancel');await tap('group-Hunian');await tap('center');await wait(110);
   await cell(0,-1);await city(4800,4,'review');await shot('house');
   await tap('close');await city(4800,4);
   await cell(0,-1);await viewport(390,844);await city(4800,4,'review');await shot('portrait-review');

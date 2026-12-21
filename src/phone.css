@@ -15,6 +15,8 @@
 .reviewPrice span{border-left:2px solid #e3be89;margin-left:5px;padding-left:9px;color:#7b523d}
 .review .actions{flex-wrap:nowrap;margin:0}
 .review .btn{height:46px;min-width:91px;font-size:15px}
+.keepsakeCheck{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:#8e2c32;background:#ffe4e1;border:2px solid #dc8f8c;border-radius:8px;padding:6px 10px;cursor:pointer}
+.keepsakeCheck input{width:18px;height:18px;margin:0;flex:none}
 .review .warning{grid-column:1/-1;font-size:13px;color:#ac3434;text-align:center}
 .review .btn:focus:not(:focus-visible){outline:none}
 @media(max-width:555px){
@@ -71,7 +73,7 @@
  #landscape{top:68px;right:var(--pad);width:46px;height:44px}
  #orientationLabel{display:none}
  #dock{width:auto;height:73px;padding:6px 8px 10px;gap:2px}
- #dock button{width:clamp(60px,10vw,84px);min-width:0;font-size:12.5px}
+ #dock button{width:clamp(54px,9vw,80px);min-width:0;font-size:12px}
  #dock img{width:35px;height:35px}
  #build{max-width:calc(100vw - 152px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:9px 12px 12px}
  #build .choices{display:flex;gap:10px}
@@ -117,7 +119,8 @@
  #build .item{width:55px;font-size:10px}
  #build{max-width:94vw;min-width:0}
  #hud.construct #quick,#hud.construct #mapControl{display:none}
- #dock button{font-size:11px}
+ #dock button{width:clamp(48px,8.6vw,54px);font-size:10.5px}
+ #dock img{width:30px;height:30px}
 }
 @media(orientation:landscape) and (max-height:306px){
  #landscape{top:63px}

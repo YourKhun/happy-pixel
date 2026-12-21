@@ -6,7 +6,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{background:#9ed863;color:var(--ink);margin:0;font:800 15px/1.4 Nunito,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none}
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:#9ed863;color:var(--ink);margin:0;font:800 15px/1.4 Nunito,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,input,textarea{font:inherit;color:inherit}
 button{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0;font-weight:900;touch-action:manipulation}
 button:disabled{cursor:default;opacity:.56}
@@ -17,7 +18,7 @@ img{pointer-events:none;flex:none;object-fit:contain}
 #view{position:fixed;width:100%;height:100%;top:0;left:0;touch-action:none;cursor:grab}
 #view.tool{cursor:crosshair}
 #view.drag{cursor:grabbing}
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 #hud>*{position:absolute;pointer-events:auto}
 .panel{
  position:relative;isolation:isolate;filter:drop-shadow(0 4px 0 #39233866);
@@ -57,10 +58,11 @@ button.panel:hover{--bg:#ffedab}
 #quick img{width:42px;height:42px;margin-bottom:1px}
 .badge{position:absolute;right:-6px;top:-6px;font:23px/19px Jersey;background:#fb5359;color:white;border:3px solid var(--edge);border-radius:50%;width:26px;height:26px;box-shadow:inset 0 2px #ffaba1}
 #quick .new{width:17px;height:17px;top:-3px;right:-2px}
-#dockArea{bottom:var(--pad);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:14px;pointer-events:none}
+#dockArea{bottom:var(--pad);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:10px;pointer-events:none}
 #dockArea>*{pointer-events:auto}
+#undoMove{--bg:#ffe89c;padding:7px 15px 11px;font-size:14px;gap:6px;white-space:nowrap}
 #dock{height:103px;padding:9px 11px 13px;gap:3px}
-#dock button{height:100%;min-width:91px;flex-direction:column;line-height:1.1;gap:1px;transition:background .1s;font-size:15px}
+#dock button{height:100%;min-width:82px;flex-direction:column;line-height:1.1;gap:1px;transition:background .1s;font-size:15px}
 #dock button+button:before{content:'';position:absolute;left:-3px;height:68%;border-left:2px solid #edcf9e;box-shadow:1px 0 #fff}
 #dock img{height:51px;width:54px;transition:transform .12s}
 #dock button:hover img,#quick button:hover img{transform:translateY(-3px)}
@@ -74,18 +76,25 @@ button.panel:hover{--bg:#ffedab}
 #mapControl button:hover{color:#c75031}
 #mapControl button+button:before{content:'';position:absolute;top:0;width:33px;border-top:2px solid #d7b181}
 #hud.construct #dock{display:none}
-#build{padding:11px 15px 15px;min-width:300px;max-width:94vw}
+#build{padding:11px 15px 15px;min-width:300px;max-width:min(760px,calc(100vw - 180px))}
 #build .actions{margin:0}
-#build .choices{display:flex;gap:14px;align-items:center;justify-content:center}
-#build .choices .actions{display:grid;margin:0}
+#build .choices{display:flex;gap:14px;align-items:center;justify-content:center;max-width:100%}
+#build .choices .actions{display:grid;margin:0;flex:none}
 #build .choices .actions button{width:92px}
 #build .choices+.actions{margin:0}
 #build .item{height:85px}
 #build .choices .actions button{height:30px;padding:3px 6px;line-height:1}
 #build .choices .actions{gap:5px}
-#build .item>img{height:40px;width:40px}
-.items{justify-content:center;gap:4px}
-.item{flex-direction:column;width:103px;height:96px;font-size:13px;line-height:1.3}
+#build .item>img{height:38px;width:38px}
+.items{justify-content:safe center;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.items::-webkit-scrollbar{display:none}
+.item{flex:none;position:relative;flex-direction:column;width:103px;height:96px;font-size:13px;line-height:1.2;padding:3px 4px}
+.item>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.item.locked{opacity:.7;filter:grayscale(.35)}
+.item.owned{opacity:.78}
+.sizeTag{position:absolute;top:2px;right:3px;font-style:normal;font-size:10px;font-weight:900;background:#fff8df;border:1px solid #c59b6d;border-radius:4px;padding:0 3px;line-height:1.25;color:#724735;pointer-events:none}
+.lockBadge{position:absolute;top:2px;left:3px;pointer-events:none}
+.lockBadge img{width:15px;height:15px}
 .cost,.row>span{gap:5px}.cost{font-size:14px;justify-content:center}
 #tip{max-width:510px;text-align:center;font-size:13px;margin:6px auto 0}
 .actions{gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -97,7 +106,7 @@ button.panel:hover{--bg:#ffedab}
 #toast,#float{background:#3d2e3af5;color:#fff7d8;border:2px solid #fff0c2;box-shadow:0 2px 0 #422a38;border-radius:9px;padding:8px 16px;font-size:14px;text-align:center;pointer-events:none}
 #toast{top:16%;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw}
 #float{transform:translate(-50%,-100%);padding:4px 10px;font-size:12px;max-width:200px}
-#shade{position:fixed;inset:0;background:#291d364c;display:grid;place-items:center;padding:14px;overscroll-behavior:contain}
+#shade{position:fixed;inset:0;background:#291d364c;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overscroll-behavior:contain}
 #dialog{width:min(422px,100%);padding:14px 10px 18px;animation:arrive .14s ease-out}
 @keyframes arrive{from{transform:translateY(12px);opacity:.6}}
 .heading{overflow-wrap:anywhere;gap:10px;justify-content:flex-start;padding:0 8px 10px;border-bottom:2px solid #edcb99}
@@ -127,6 +136,14 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
 .letterItem.active{background:#ffdd93;border-color:var(--ink)}
 .letterNew{background:var(--pink);color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;border:2px solid var(--ink);line-height:1.1}
 .offlineLead{font-size:16px}
+.happyHero{display:flex;align-items:center;gap:14px;background:#ffe9be;border:2px solid #e5be8e;border-radius:11px;padding:10px 13px;margin-bottom:10px}
+.happyHero strong{font:34px/.95 Jersey;display:block}
+.happyHero span{font-size:14px;font-weight:900;color:#73483b}
+.happyRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #d9b78c;font-size:14px}
+.happyRow small{display:block;font-size:12px;color:#835841;font-weight:700}
+.taxEdu{background:#fff8e3;border:2px dashed #deb686;border-radius:9px;padding:7px 10px;margin:8px 0;font-size:13px}
+.taxEdu summary{cursor:pointer;font-weight:900;color:#7a4534}
+.taxEdu p{font-size:13px;margin:5px 0;line-height:1.45}
 .note{background:#ffe4ba;border:2px solid #ebcd99;border-radius:9px;padding:10px;margin:8px 0}
 #dialog .wide{width:100%;margin:9px 0}
 @media(max-width:1100px){
@@ -135,7 +152,7 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  #clockBox{transform:scale(.89);transform-origin:top right}
  #stats{gap:6px}.stat{font-size:27px;height:53px;gap:4px;padding:0 12px 4px 8px}
  #quick{transform:translateY(-50%) scale(.88);transform-origin:left center}
- #dock button{min-width:79px}
+ #dock button{min-width:72px}
 }
 @media(max-width:923px){
  #stats{top:101px;left:var(--pad);transform:none}
@@ -143,9 +160,9 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  .stat img{width:28px;height:28px}
  #quick{transform:translateY(-50%) scale(.8)}
  #mapControl{transform:scale(.84);transform-origin:bottom right}
- #dock button{min-width:69px;font-size:13px}
- #dock{height:90px}
- #dock img{width:45px;height:45px}
+ #dock button{min-width:60px;font-size:12px}
+ #dock{height:88px}
+ #dock img{width:41px;height:41px}
 }
 @media(max-width:610px){
  :root{--pad:10px}
@@ -156,19 +173,19 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  .stat{font-size:22px;height:42px}.stat img{width:25px;height:25px}
  #quick{transform:translateY(-50%) scale(.72)}
  #mapControl{bottom:98px;transform:scale(.78)}
- #dock{width:calc(100vw - 16px);gap:0;padding:6px 6px 11px;height:78px}
- #dock button{width:16.66%;min-width:0;font-size:clamp(10px,2.9vw,13px)}
- #dock img{width:38px;height:38px}
+ #dock{width:calc(100vw - 16px);gap:0;padding:6px 4px 11px;height:78px}
+ #dock button{width:14.28%;min-width:0;font-size:clamp(9px,2.5vw,12px)}
+ #dock img{width:34px;height:34px}
  #toast{top:135px;font-size:12px}
  #build{padding:8px 8px 13px}
  .item{width:min(83px,21.6vw);font-size:12px;height:85px}
  .item>img:first-child{width:38px;height:38px}
- #build .choices{display:grid;gap:5px}
+ #build .choices{display:grid;gap:5px;max-width:100%}
  #build .choices .actions{display:flex;gap:6px}
  #build .choices .actions button{min-width:74px;width:26vw;max-width:100px}
- #build .item{width:21.5vw;height:79px}
- #build .choices .items{gap:2px}
- #build{min-width:0;width:max-content}
+ #build .item{width:21.5vw;min-width:74px;height:79px}
+ #build .choices .items{gap:2px;max-width:calc(100vw - 34px)}
+ #build{min-width:0;width:max-content;max-width:calc(100vw - 16px)}
  #build .choices .actions{flex-wrap:nowrap}
  #build #tip{max-width:80vw}
  #build .cost{min-width:0}
@@ -185,12 +202,12 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  #stats{top:10px;left:50%;transform:translateX(-50%) scale(.75);transform-origin:top}
  #quick{transform:translateY(-50%) scale(.61)}
  #mapControl{transform:scale(.67)}
- #dock{height:72px}#dock button{font-size:12px;min-width:62px}#dock img{width:34px;height:34px}
+ #dock{height:72px}#dock button{font-size:11px;min-width:52px}#dock img{width:31px;height:31px}
  #hud.construct #dock{display:none}
- #build .item{height:66px}
- #build .item>img{height:31px;width:31px}
+ #build .item{height:66px;width:88px}
+ #build .item>img{height:30px;width:30px}
  .item{height:58px;font-size:11px}.item>img{width:24px;height:24px}
- #build{padding:6px 9px 11px}#build .actions{margin-top:3px}#tip{margin:3px auto 0}
+ #build{padding:6px 9px 11px;min-width:0;max-width:calc(100vw - 148px)}#build .actions{margin-top:3px}#tip{margin:3px auto 0}
  .body{max-height:62dvh}
 }
 

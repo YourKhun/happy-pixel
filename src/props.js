@@ -1,5 +1,20 @@
 'use strict';
-function plaza(t){
+const MINI_DIGITS={
+ '0':['111','101','101','101','111'],'1':['010','110','010','010','111'],
+ '2':['111','001','111','100','111'],'3':['111','001','111','001','111'],
+ '4':['101','101','111','001','001'],'5':['111','100','111','001','111'],
+ '6':['111','100','111','101','111'],'7':['111','001','001','010','010'],
+ '8':['111','101','111','101','111'],'9':['111','101','111','001','111']
+};
+function miniDigits(str,x,y,col){
+ const s=String(str);
+ for(let i=0;i<s.length;i++){
+  const rows=MINI_DIGITS[s[i]];
+  if(!rows)continue;
+  for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(rows[r][c]==='1')dot(x+i*4+c,y+r,col);
+ }
+}
+function plaza(t,year=2026){
  if(t==='fountain'){
   shadow(0,1,27,13);
   oval(0,0,24,12,ink);oval(0,-1,23,11,'#a17d69');oval(0,-3,24,11,'#fff6dd');
@@ -17,6 +32,33 @@ function plaza(t){
   }
   rect(-1,-26,3,12,'#8df8ff');rect(-1,-25,1,10,'#fffde2');
   bush(-33,0);bush(33,0);seat(-14,12);
+ }else if(t==='xmas_tree'){
+  shadow(0,2,23,10);
+  oval(0,1,21,9,'#b7d3e6');oval(0,0,19,8,'#eef8ff');
+  // Trunk & wrapped presents at the base
+  rect(-4,-11,8,13,ink);rect(-3,-10,6,11,'#8c4d32');rect(-2,-10,2,10,'#ba7245');
+  for(const [gx,gy,c1,c2] of [[-12,2,'#f24c58','#ffe375'],[9,3,'#4cb8e8','#ff92b0'],[-4,5,'#64c96b','#ff5b62'],[14,-2,'#ffb538','#ff5565']]){
+   rect(gx-4,gy-5,8,6,ink);rect(gx-3,gy-4,6,4,c1);rect(gx-1,gy-4,2,4,c2);rect(gx-3,gy-3,6,1,c2);
+  }
+  // 4 layered evergreen tiers dusted with snow
+  const tiers=[[19,-7,17],[16,-19,16],[12,-30,14],[8,-39,12]];
+  for(const [w,y,h] of tiers){
+   poly([[0,y-h],[w,y],[w-3,y+2],[0,y+4],[-w+3,y+2],[-w,y]],'#1d6e54','#133f3b');
+   poly([[0,y-h+1],[w-3,y-1],[0,y+2],[-w+4,y-1]],'#2b9664');
+   poly([[0,y-h+1],[Math.round(w*.45),y-Math.round(h*.45)],[0,y-Math.round(h*.3)],[-Math.round(w*.45),y-Math.round(h*.45)]],'#edf8ff');
+   rect(-w+3,y-1,w*2-6,2,'#d5ebf9');
+  }
+  // Colorful ornaments
+  for(const [ox,oy,oc] of [[-10,-9,'#ff4f62'],[9,-10,'#ffd84d'],[0,-14,'#6de0ff'],[-7,-21,'#ffd84d'],[6,-22,'#ff7aa2'],[-2,-28,'#ff4f62'],[4,-32,'#6de0ff'],[-4,-35,'#ffd84d']]){
+   oval(ox,oy,2,2,ink);oval(ox,oy,1,1,oc);dot(ox,oy-1,'#fffef0');
+  }
+  // Golden star topper
+  rect(-1,-59,3,9,'#9e5516');rect(-5,-55,11,3,'#9e5516');
+  rect(0,-58,1,7,'#ffe45e');rect(-4,-54,9,1,'#ffe45e');rect(-2,-56,5,5,'#ffd23f');dot(0,-54,'#ffffff');
+  lamp(-24,4);
+  // Keepsake year plaque at the front base
+  rect(-10,4,21,9,ink);rect(-9,5,19,7,'#9e5f2c');rect(-9,5,19,6,'#ffe799');rect(-9,11,19,1,'#d4973c');
+  miniDigits(year,-7,6,'#592e1a');
  }else{
   tree(0,-9,3,14);tree(-27,0,1,8);bush(25,2);bush(30,-2,3);
   seat(12,8);lamp(-17,5);
@@ -45,13 +87,72 @@ function wind(x,y,t){
  }
  oval(x,y,3,3,deep);oval(x,y,2,2,'#f9faf0')
 }
-function objectTile(t,l,x,y){
+function bundaranHI(){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ // 3x3 iconic Jakarta roundabout plaza
+ plane(-69,-69,138,138,0,snowy?'#dce8f1':'#d6d2c4','#8d897f');
+ plane(-63,-63,126,126,0,snowy?'#eaf4fb':'#e6e0ce','#bab2a1');
+ // Subtle circular boulevard ring & floral trim
+ oval(0,3,65,33,'#b6afa0');
+ oval(0,1,63,31,snowy?'#dce9f3':'#74be55');
+ oval(0,0,59,29,snowy?'#eef7fd':'#95d65c');
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,fx=Math.round(Math.cos(a)*59),fy=Math.round(Math.sin(a)*29);
+  flower(fx,fy,i%2?'#ff708c':'#ffe46b');
+ }
+ // Grand circular stone fountain basin
+ shadow(0,3,56,28);
+ oval(0,2,54,27,ink);oval(0,0,53,26,'#a88f79');
+ oval(0,-3,54,26,snowy?'#f1f9ff':'#fff5db');
+ oval(0,-3,48,23,'#23809e');oval(0,-2,46,22,'#2ac5d4');
+ oval(0,-2,37,17,'#68e7f0');oval(0,-2,28,13,'#35b2d6');
+ // 8 symmetrical water jets spraying toward center
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  for(let t=0;t<=10;t++){
+   const r=42-t*2.1,jx=Math.round(Math.cos(a)*r),jy=Math.round(Math.sin(a)*r*.48)-2-Math.round(Math.sin(t/10*Math.PI)*13);
+   rect(jx,jy,2,2,'#9ef8ff');dot(jx,jy,'#ffffff');
+  }
+ }
+ // Inner stepped marble island
+ oval(0,-5,21,10,ink);oval(0,-7,20,9,'#d4bfa2');oval(0,-9,19,8,snowy?'#f3faff':'#fff4d6');
+ oval(0,-9,15,6,snowy?'#cbe0f0':'#5cb954');
+ // Monumen Selamat Datang pedestal
+ box(-11,-11,22,22,8,7,'#fff4d6','#ead7b5','#b89f86');
+ box(-7,-7,14,14,15,40,'#fff8e1','#f5e6c3','#c4ae92');
+ // Vertical fluted detail lines on pedestal
+ for(const u of [-4,0,4]){
+  const [x1,y1]=iso(u,7,17),[x2,y2]=iso(u,7,53);
+  line(x1,y1,x2,y2,'#d8c2a0');
+ }
+ box(-9,-9,18,18,55,4,'#fff8df','#ebd7b2','#baa287');
+ // Twin Patung Selamat Datang bronze statues (man & woman waving warmly)
+ const bz='#4a4448',bl='#8e8068',bh='#cab78d';
+ // Left figure (woman holding flower bouquet, right arm waving)
+ rect(-7,-78,5,14,ink);rect(-6,-77,3,12,bz);rect(-6,-76,2,8,bl);
+ oval(-5,-81,3,3,ink);oval(-5,-81,2,2,bh);
+ line(-7,-74,-12,-84,ink,3);line(-7,-74,-12,-84,bl,2);dot(-12,-85,bh);
+ rect(-3,-73,3,3,'#ff6682');dot(-2,-74,'#ffe45e');
+ // Right figure (man waving high)
+ rect(2,-79,5,15,ink);rect(3,-78,3,13,bz);rect(3,-77,2,9,bl);
+ oval(4,-82,3,3,ink);oval(4,-82,2,2,bh);
+ line(6,-75,12,-87,ink,3);line(6,-75,12,-87,bl,2);dot(12,-88,bh);
+ // 4 corner lamps & plaza bushes/trees
+ for(const [u,v] of [[-54,-54],[54,-54],[-54,54],[54,54]]){
+  lamp(...iso(u,v));
+ }
+ tree(...iso(-58,-30),3,8);tree(...iso(58,-30),1,8);
+ bush(...iso(-56,34),0);bush(...iso(56,34),3);
+ seat(...iso(-22,58));seat(...iso(18,58));
+}
+function objectTile(t,l,x,y,w=1,tier=1,year=2026){
  switch(t){
   case 'home':house(l,x,y);if(rand(5))tree(26,-1,pick([0,1,2,3]),7);break;
-  case 'hall':hall(l);break;
+  case 'hall':if(w>=2)hall2x2(tier);else hall(l);break;
   case 'shop':case 'cafe':storeBuilding(t,l);break;
-  case 'office':case 'clinic':case 'school':case 'flat':block(t,l);break;
-  case 'park':case 'love':case 'fountain':plaza(t);break;
+  case 'office':case 'clinic':case 'school':case 'flat':if(w>=2)block2x2(t,l);else block(t,l);break;
+  case 'bundaran_hi':bundaranHI();break;
+  case 'park':case 'love':case 'fountain':case 'xmas_tree':plaza(t,year);break;
   case 'water':case 'power':utility(t);break;
   case 'empty':{
    const edge=x<-6||x>6||y>7||y<-5;

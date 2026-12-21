@@ -21,7 +21,7 @@ async function run(){
    const d=p.locator('.presidentDialog');
    await d.waitFor({state:'visible'});
    assert.equal(await d.locator('h2').textContent(),title);
-   assert.equal(await d.locator('small').textContent(),step+' / 6');
+   assert.equal(await d.locator('small').textContent(),step+' / 7');
    assert.equal(await d.locator('.speaker').textContent(),'Presiden Bima');
    assert.equal(await d.locator('.presidentImage img').count(),1);
   };
@@ -38,7 +38,17 @@ async function run(){
   await p.goto(url);
   await p.waitForSelector('body > div:not([id]) > canvas[width="64"][height="48"]',{timeout:2500});
   await ready();
+  // Step 0: Naming intro (unskippable, requires both mayor & city name)
+  await p.locator('.presidentDialog').waitFor({state:'visible'});
+  assert.equal(await p.locator('[data-do="guideSkip"]').count(),0);
+  await touch('guideIntro');
+  assert.match(await p.textContent('#introErr'),/Isi nama/);
+  await p.fill('#introMayor','Cinta');
+  await p.fill('#introCity','Kota Awan');
+  await touch('guideIntro');
   await check('Jalan pertama',1);
+  assert.equal(await p.textContent('#cityName'),'Kota Awan');
+  assert.match(await p.locator('.presidentDialog p').textContent(),/Wali Kota Cinta/);
   for(const [w,h] of [[320,568],[390,844],[568,320],[640,360],[844,390],[1366,768]]){
    await size(w,h);
    const layout=await p.evaluate(()=>{
@@ -57,25 +67,27 @@ async function run(){
   await touch('guideNext');await touch('close');
   assert.equal(await p.textContent('#stat0'),'5.000');
   await touch('president');await touch('guideNext');await touch('confirmBuild');
-  await check('Tiga rumah',2);await touch('guideNext');await shot('hint');
+  await check('Kantor Wali Kota',2);await touch('guideNext');await shot('hall-hint');
+  await place('hall');
+  await check('Tiga rumah',3);await touch('guideNext');await shot('hint');
   await place('home');assert.match(await p.textContent('#presidentGuide'),/1\/3/);
   await place('home');assert.match(await p.textContent('#presidentGuide'),/2\/3/);
   await touch('undo');assert.match(await p.textContent('#presidentGuide'),/1\/3/);
-  await reload();await check('Tiga rumah',2);await shot('resume');
+  await reload();await check('Tiga rumah',3);await shot('resume');
   await size(390,844);await touch('guideNext');await place('home');await shot('second');await place('home');
-  await check('Air dan listrik',3);await shot('water');
-  await touch('guideNext');await place('water');await check('Air dan listrik',3);
-  await reload();await check('Air dan listrik',3);
+  await check('Air dan listrik',4);await shot('water');
+  await touch('guideNext');await place('water');await check('Air dan listrik',4);
+  await reload();await check('Air dan listrik',4);
   await touch('guideNext');await place('power');
-  await check('Toko roti',4);await touch('guideNext');await place('shop');
-  await size(640,360);await check('Taman warga',5);await touch('guideNext');await place('park');
-  await check('Klinik',6);await touch('guideNext');await place('clinic');
-  await check('Kota kita siap!',6);await shot('complete');
+  await check('Toko roti',5);await touch('guideNext');await place('shop');
+  await size(640,360);await check('Taman warga',6);await touch('guideNext');await place('park');
+  await check('Klinik',7);await touch('guideNext');await place('clinic');
+  await check('Kota kita siap!',7);await shot('complete');
   await touch('close');await reload();
-  const result=await p.evaluate(()=>({count:city.count,money:state.money,isolated:city.isolated,status:state.tutorial,dialog:panel}));
-  assert.deepEqual(result,{count:{road:4,home:3,water:1,power:1,shop:1,park:1,clinic:1},money:150,isolated:0,status:'done',dialog:null});
+  const result=await p.evaluate(()=>({count:city.count,money:state.money,isolated:city.isolated,status:state.tutorial,dialog:panel,name:state.name,mayor:state.mayor}));
+  assert.deepEqual(result,{count:{road:4,hall:1,home:3,water:1,power:1,shop:1,park:1,clinic:1},money:1150,isolated:0,status:'done',dialog:null,name:'Kota Awan',mayor:'Cinta'});
   assert.deepEqual(errors,[]);
-  console.log('PASS: 6 screen sizes, unskippable, cancel, undo, three homes, both utilities, bakery, park, clinic, completion, reload. Balance '+result.money);
+  console.log('PASS: 6 screen sizes, naming intro, unskippable, cancel, undo, free 2x2 hall, three homes, both utilities, bakery, park, 2x2 clinic, +1000 bonus, completion, reload. Balance '+result.money);
  }finally{await b.close()}
 }
 run().catch(e=>{console.error(e.message.slice(0,420),e.stack.split('\n').slice(-3));process.exitCode=1});

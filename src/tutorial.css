@@ -30,28 +30,35 @@
 .presidentText h2{font:38px/.98 Jersey;margin:10px 0 7px}
 .presidentText p{font-weight:700;font-size:16px;margin:0;line-height:1.48}
 .presidentText b{font-weight:1000}
+.introForm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.introForm label{display:grid;gap:3px;font-size:13px;font-weight:900;color:#6e4334}
+.introForm input{font-size:14px;padding:6px 9px}
+#introErr{grid-column:1/-1;min-height:0;font-size:12px}
+@media(max-width:540px){.introForm{grid-template-columns:1fr}}
 .presidentActions{
  border-top:2px dashed #e5be8e;margin-top:19px;padding-top:14px;
  justify-content:flex-end;gap:10px
 }
 .presidentActions button{font-size:15px;min-height:46px;padding:5px 17px;line-height:1.15}
-#presidentGuide{
+#presidentGuide,#eventBtn{
  left:50%;transform:translateX(-50%);top:calc(var(--pad) + 72px);
  height:52px;width:max-content;padding:5px 11px 9px;gap:9px;white-space:nowrap;
  font-size:15px
 }
+#eventBtn{--bg:#ffe6ec}
+#eventBtn .evDot{background:#f34955;color:#fff;border:2px solid var(--ink);border-radius:50%;width:21px;height:21px;font:20px/17px Jersey;display:grid;place-items:center}
 #presidentGuide img{border:2px solid var(--ink);border-radius:5px}
 #presidentGuide b{border:2px solid var(--ink);background:#ffca56;border-radius:50%;width:21px;height:21px;font:21px/17px Jersey}
-#hud.reviewing #presidentGuide,body:has(.presidentDialog) #presidentGuide{display:none}
-#hud:has(#presidentGuide:not([hidden])) #toast{top:calc(var(--pad) + 136px)}
+#hud.reviewing :is(#presidentGuide,#eventBtn),body:has(.presidentDialog) :is(#presidentGuide,#eventBtn){display:none}
+#hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:calc(var(--pad) + 136px)}
 @media(max-width:923px) and (min-height:601px){
- #presidentGuide{top:153px}
- #hud:has(#presidentGuide:not([hidden])) #toast{top:213px}
+ #presidentGuide,#eventBtn{top:153px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:213px}
 }
 @media(max-width:610px){
- #presidentGuide{top:132px;height:47px;font-size:14px;gap:7px}
- #presidentGuide img{width:29px;height:29px}
- #hud:has(#presidentGuide:not([hidden])) #toast{top:188px}
+ #presidentGuide,#eventBtn{top:132px;height:47px;font-size:14px;gap:7px}
+ #presidentGuide img,#eventBtn img{width:29px;height:29px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:188px}
 }
 @media(max-width:540px){
  #shade.presidentDialog #dialog{width:min(386px,100%);padding:20px}
@@ -81,15 +88,15 @@
  .presidentText p{line-height:1.38;font-size:15px}
  .presidentActions{margin-top:13px;padding-top:10px}
  .presidentActions button{min-height:43px}
- #presidentGuide{height:43px;top:62px;font-size:13px;gap:6px;padding:4px 9px 8px}
- #presidentGuide img{width:26px;height:26px}
- #hud:has(#presidentGuide:not([hidden])) #toast{top:64px}
- #hud:has(#toast:not([hidden])) #presidentGuide{visibility:hidden}
+ #presidentGuide,#eventBtn{height:43px;top:62px;font-size:13px;gap:6px;padding:4px 9px 8px}
+ #presidentGuide img,#eventBtn img{width:26px;height:26px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:64px}
+ #hud:has(#toast:not([hidden])) :is(#presidentGuide,#eventBtn){visibility:hidden}
 }
 @media(orientation:landscape) and (max-height:420px){
- #hud:has(#presidentGuide:not([hidden])) #build #tip{display:none}
- #hud:has(#presidentGuide:not([hidden])) #build .choices .actions{max-width:173px}
- #hud:has(#presidentGuide:not([hidden])) #build .choices .actions button{min-width:72px;min-height:36px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #build #tip{display:none}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #build .choices .actions{max-width:173px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #build .choices .actions button{min-width:72px;min-height:36px}
 }
 @media(orientation:landscape) and (max-height:340px){
  #shade.presidentDialog #dialog{padding:13px 16px 15px}
@@ -97,8 +104,10 @@
  .presidentImage img{width:80px;height:80px}
  .presidentText p{font-size:14px}
  .presidentActions{margin-top:9px;padding-top:8px}
+ .introForm{margin-top:6px;gap:6px}
+ .introForm input{padding:4px 8px;font-size:13px}
 }
 @media(orientation:landscape) and (max-height:340px) and (max-width:620px){
- #presidentGuide{top:60px;left:76px;transform:none}
+ #presidentGuide,#eventBtn{top:60px;left:76px;transform:none}
 }
 

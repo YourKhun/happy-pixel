@@ -6,12 +6,14 @@
 <meta name="theme-color" content="#2f4a6d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Happy Pixel">
 <meta name="description" content="Bangun kota dari lahan kosong di tepi sungai dalam Happy Pixel.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Happy Pixel · Kota kita berdua</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -31,10 +33,11 @@
  </div>
  <div id="quick"></div>
  <button class="panel" id="presidentGuide" hidden data-do="president" aria-label="Panduan Presiden"></button>
+ <button class="panel" id="eventBtn" hidden data-do="natal" aria-label="Event Natal"></button>
  <button id="landscape" class="panel" aria-label="Main mendatar" title="Main mendatar" data-do="landscape">
   <span class="expandIcon" aria-hidden="true"></span><span id="orientationLabel">Mendatar</span>
  </button>
- <div id="dockArea"><div id="build" class="panel" hidden></div><div class="panel" id="dock"></div></div>
+ <div id="dockArea"><button class="panel" id="undoMove" hidden data-do="undoMove"></button><div id="build" class="panel" hidden></div><div class="panel" id="dock"></div></div>
  <div id="mapControl">
   <div class="panel"><button data-do="in" title="Perbesar" aria-label="Perbesar">+</button><button data-do="out" title="Perkecil" aria-label="Perkecil">−</button></div>
   <button class="panel" data-do="center" id="center" title="Kembali ke pusat kota" aria-label="Kembali ke pusat kota"></button>
@@ -47,6 +50,8 @@
 <script id="gift" type="application/json">{}</script>
 <script id="letters" type="application/json">[]</script>
 <script src="src/model.js"></script>
+<script src="src/season.js"></script>
+<script src="src/audio.js"></script>
 <script src="src/pixel.js"></script>
 <script src="src/architecture.js"></script>
 <script src="src/props.js"></script>

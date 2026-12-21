@@ -2,7 +2,7 @@
 // Raster primitives. The projection uses two screen pixels for every vertical step.
 const S=48, ink='#382e41', deep='#253447', rim='#506077';
 const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-let g,seed=1;
+let g,seed=1,hitMask=null;
 function rand(n){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
 function pick(a){return a[rand(a.length)]}
 function hash(x,y){let v=(Math.imul(x+6577,74237)^Math.imul(y+9721,3241619));v=Math.imul(v^(v>>>16),0x45d9f3b);return (v^(v>>>16))>>>0}
@@ -12,7 +12,17 @@ function drawOn(cv,dx=0,dy=0){
 }
 function rect(x,y,w,h,c){
  if(w<=0||h<=0)return;
- g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+ const rx=Math.round(x),ry=Math.round(y),rw=Math.round(w),rh=Math.round(h);
+ g.fillStyle=c;g.fillRect(rx,ry,rw,rh);
+ if(hitMask&&typeof c==='string'&&!c.startsWith('rgba(')&&!(c.startsWith('#')&&c.length===9)){
+  const x0=Math.max(0,rx+hitMask.ax),y0=Math.max(0,ry+hitMask.ay);
+  const x1=Math.min(hitMask.W,rx+rw+hitMask.ax),y1=Math.min(hitMask.H,ry+rh+hitMask.ay);
+  if(x1>x0&&y1>y0){
+   if(y0<hitMask.start)hitMask.start=y0;
+   const m=hitMask.arr,W=hitMask.W;
+   for(let j=y0;j<y1;j++)m.fill(1,j*W+x0,j*W+x1);
+  }
+ }
 }
 function dot(x,y,c){rect(x,y,1,1,c)}
 function line(x,y,X,Y,c,w=1){
@@ -52,8 +62,12 @@ function box(u,v,w,d,z,h,top,left,right,e=ink){
  if(top)plane(u,v,w,d,z+h,top,e);
 }
 const grass=['#94d45e','#a0d960','#a8db65','#99d761','#9edb68'];
+const snowGrass=['#e9f5fc','#dff0fa','#edf7fd','#d8ebf8','#e3f2fb'];
 const flowers=['#fff5aa','#fff7df','#ffd2dc','#ff9990'];
 function tuft(x,y){
+ if(typeof isSnow==='function'&&isSnow()){
+  rect(x-1,y,3,1,'#bfd8eb');dot(x,y-1,'#ffffff');dot(x+2,y-1,'#d5e8f7');return;
+ }
  rect(x-1,y,3,1,'#70b957');dot(x,y-1,'#6dba51');dot(x+2,y-1,'#bdec68')
 }
 function flower(x,y,c=pick(flowers)){
@@ -89,6 +103,10 @@ function crown(x,y,r,n=0){
   const u=rand(r+1)-r*.65,v=rand(r)-r*.8;
   if(u*u+v*v<r*r*.7){rect(x+u,y+v,2,1,p[4]);dot(x+u+1,y+v-1,p[5]);}
  }
+ if(typeof isSnow==='function'&&isSnow()&&r>=4){
+  oval(x,y-Math.ceil(r*.52),Math.max(2,Math.round(r*.72)),Math.max(2,Math.round(r*.34)),'#d6eaf8');
+  oval(x-1,y-Math.ceil(r*.6),Math.max(2,Math.round(r*.58)),Math.max(1,Math.round(r*.24)),'#f6fcff');
+ }
 }
 function tree(x,y,n=0,r=9){
  shadow(x,y,Math.round(r*.95),Math.round(r*.36));
@@ -104,6 +122,10 @@ function pine(x,y,r=9){
   poly([[x,b-a*2],[x+a,b-2],[x+a-2,b-2],[x+a,b],[x+1,b+3],[x-2,b+1],[x-a,b+1],[x-a+1,b-2],[x-a,b-2]],p[1],p[0]);
   poly([[x,b-a*2+1],[x+2,b-1],[x,b+1],[x-1,b-1],[x-a+1,b]],p[2+i%2]);
   for(let j=0;j<a;j+=2)rect(x-j,b-2*a+2*j+1,2,2,p[3+rand(2)]);
+  if(typeof isSnow==='function'&&isSnow()){
+   poly([[x,b-a*2+1],[x+Math.ceil(a*.5),b-a+1],[x,b-a+3],[x-Math.ceil(a*.5),b-a+1]],'#f2faff');
+   rect(x-Math.ceil(a*.6),b-1,Math.ceil(a*1.2),2,'#d9edf9');
+  }
  }
 }
 function bush(x,y,n=0){
@@ -170,43 +192,46 @@ function archBridge(part){
  }
 }
 function ground(kind,mask){
+ const snowy=typeof isSnow==='function'&&isSnow();
  if(kind==='river'||kind==='bridge'){
-  plane(-25,-25,50,50,0,'#2ebada');
+  plane(-25,-25,50,50,0,snowy?'#2aa1ca':'#2ebada');
   for(let i=0;i<95;i++){
    let [x,y]=iso(rand(44)-22,rand(47)-23);
-   rect(x,y,1+rand(6),1,pick(['#50d6e3','#28acd0','#23afd8','#40c8e0','#41c9e2']));
+   rect(x,y,1+rand(6),1,pick(snowy?['#8ce2f0','#49bce0','#35aed4','#bfeff8','#65cbe6']:['#50d6e3','#28acd0','#23afd8','#40c8e0','#41c9e2']));
   }
   if(kind==='bridge')archBridge(mask);return;
  }
  if(kind==='road'){street(mask);return}
- plane(-25,-25,50,50,0,pick(grass));
+ plane(-25,-25,50,50,0,pick(snowy?snowGrass:grass));
  for(let j=0;j<78;j++){
   let [x,y]=iso(rand(45)-22,rand(45)-22);
-  rect(x,y,rand(3)+1,1,pick(['#b2e769','#84c752','#98d059','#a9e363']));
+  rect(x,y,rand(3)+1,1,pick(snowy?['#ffffff','#cee4f4','#dfeffa','#c4dcf0']:['#b2e769','#84c752','#98d059','#a9e363']));
   if(!rand(10))tuft(x,y);
  }
- if(kind==='empty'){
+ if(kind==='empty'&&!snowy){
   for(let i=0;i<rand(5);i++)flower(...iso(rand(39)-20,rand(39)-20));
  }
- if(['office','flat','cafe','shop','hall','clinic','school','fountain'].includes(kind))pavement();
- if(kind==='home')plane(-3,7,10,17,0,'#e8d4aa','#b8aa84');
- if(kind==='park'||kind==='love'){
-  plane(-24,-4,48,8,0,'#f8dfac','#d2b681');plane(-4,-24,8,48,0,'#f8dfac','#d2b681')
+ if(['office','flat','cafe','shop','hall','clinic','school','fountain','bundaran_hi'].includes(kind))pavement();
+ if(kind==='home')plane(-3,7,10,17,0,snowy?'#dce8f2':'#e8d4aa',snowy?'#aec4d6':'#b8aa84');
+ if(kind==='park'||kind==='love'||kind==='xmas_tree'){
+  plane(-24,-4,48,8,0,snowy?'#e3eff8':'#f8dfac',snowy?'#b5cce0':'#d2b681');
+  plane(-4,-24,8,48,0,snowy?'#e3eff8':'#b5cce0',snowy?'#b5cce0':'#d2b681')
  }
 }
 function bank(far,natural=false){
+ const snowy=typeof isSnow==='function'&&isSnow();
  for(let j=-24;j<=24;j++){
   const [x,y]=iso(j,far?24:-24),d=far?1:-1;
   if(natural){
    const h=hash(j,far?5:4);
-   rect(x,y-2,1,4,far?'#5f9b4f':'#74c859');
-   rect(x,y+(far?2:-6),1,4,'#5bdedb');
-   dot(x,y+4*d+h%2,'#abf8dc');
+   rect(x,y-2,1,4,snowy?(far?'#b8d3e6':'#e6f4fc'):(far?'#5f9b4f':'#74c859'));
+   rect(x,y+(far?2:-6),1,4,snowy?'#88e0f0':'#5bdedb');
+   dot(x,y+4*d+h%2,snowy?'#e3faff':'#abf8dc');
    if(h%5===0)tuft(x,y-d*4);
    continue;
   }
-  rect(x,y-2,1,5,'#56967e');rect(x,y+(far?3:-7),1,4,'#5ddedb');dot(x,y+rand(4)*d+4*d,'#acfae2');
-  rect(x,y-2,1,3,pick(['#808783','#697885','#86938e']));rect(x,y-3,1,2,'#e4d6aa');
+  rect(x,y-2,1,5,snowy?'#89b0c7':'#56967e');rect(x,y+(far?3:-7),1,4,snowy?'#8ae2f2':'#5ddedb');dot(x,y+rand(4)*d+4*d,'#acfae2');
+  rect(x,y-2,1,3,pick(['#808783','#697885','#86938e']));rect(x,y-3,1,2,snowy?'#f0f9ff':'#e4d6aa');
   if(j%5===0)rect(x,y-3,1,3,'#637174');
  }
 }
