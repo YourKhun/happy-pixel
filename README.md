@@ -1,53 +1,108 @@
-# Happy Pixel · Tahap 2
+# Happy Pixel · Kota kita berdua (`v6.2`)
 
-[Main langsung dari HP](https://kota-amora.ratedpike5.chatgpt.site)
+> Game simulasi kota pixel-art *cozy* khusus untuk dimainkan di HP (Android & iPhone) maupun desktop. Tersimpan otomatis permanen di satu akun, bisa dimainkan offline, dan selalu terbarui otomatis saat online.
 
-Buka **Happy Pixel.html** atau **index.html** untuk tes lokal. **Kota Amora.html** tetap tersedia sebagai arsip versi pertama. Progres di situs dan file lokal terpisah.
+### [Main Langsung Sekarang → https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/)
 
-## Menguji tahap 2
+---
 
-1. Buka link di HP. Putar ke samping atau ketuk **Mendatar**. Jika browser tidak mendukung penguncian orientasi, aktifkan rotasi otomatis di HP lalu putar perangkat.
-2. Geser dengan satu jari. Cubit atau renggangkan dua jari di atas petak yang ingin kamu lihat. Gerakan ini tetap berfungsi selama menu bangun terbuka.
-3. Pilih **Jalan**. Ketuk satu petak, atau tahan sejenak lalu tarik untuk menggambar beberapa ruas. Periksa jalur yang disorot, biaya, dan saldo akhir. Pilih **Batal** untuk membatalkan seluruh jalur, atau **Bangun** untuk menerapkannya.
-4. Pilih **Hunian** dan ketuk petak di sisi jalan. Putar HP saat pratinjau terbuka. Pastikan lokasi dan biaya tetap sama sebelum menekan **Bangun**.
-5. Pilih **Bongkar**, lalu ketuk rumah. Bandingkan jumlah pengembalian koin dengan saldo. Tekan **Batal** untuk mempertahankan rumah atau **Bongkar** untuk melepasnya.
+## Cara Pasang di HP (Jadi Aplikasi)
 
-## Memeriksa penyimpanan
+**Android (Google Chrome):**
+1. Buka **[https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/)** di **Chrome** (jika terbuka dari dalam WhatsApp, ketuk **⋮ → Buka di Chrome** dulu).
+2. Ketuk menu **⋮** → **Tambahkan ke layar utama / Instal aplikasi** (atau lewat **Pengaturan ⚙ → Pasang di layar utama**).
+3. Buka **Happy Pixel** dari ikon di layar utama — otomatis layar penuh mendatar & bisa dimainkan offline!
 
-1. Kota baru berisi rumput dan sungai, dengan 0 warga dan 5.000 koin. Jika kota lama terbuka, pilih **Pengaturan → Kota baru** dan konfirmasi. Kamu dapat mengunduh progres sebelum melanjutkan.
-2. Bangun satu ruas jalan di mana saja di darat. Ketuk **Selesai**, lalu bangun rumah di samping jalan. Konfirmasikan setiap pembangunan. Saldo menjadi 4.600 koin.
-3. Tutup tab, lalu buka kembali link yang sama di browser yang sama. Rumah, jalan, dan saldo harus kembali.
-4. Bongkar rumah, konfirmasi, lalu muat ulang halaman. Jalan harus tetap ada dan saldo menjadi 4.775 koin, selama hari belum berganti.
+**iPhone (Safari):**
+1. Buka **[https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/)** langsung di **Safari**.
+2. Ketuk tombol **Share** (kotak dengan panah ke atas) → **Add to Home Screen / Tambahkan ke Layar Utama**.
+3. Ketuk **Add / Tambah**, lalu buka dari ikon di layar utama iPhone.
 
-Game menyimpan progres di IndexedDB sesudah perubahan, setiap 30 detik, dan saat halaman disembunyikan. Waktu terakhir tersimpan terlihat di **Pengaturan**. Progres versi pertama disalin tanpa menghapus sumbernya. Bila terdeteksi, salinan itu dapat dipulihkan melalui **Muat salinan kota lama**.
+---
 
-## Membuat hadiah
+## Pratinjau Terbaru (`v6.2`)
 
-1. Ketuk potret di kiri atas.
-2. Isi nama kota, nama wali kota, dan surat.
-3. Di situs, pilih **Buat link hadiah**, lalu **Salin link** dan kirim lewat chat pribadi. Jika membuka file lokal, pilih **Unduh hadiah** untuk membuat salinan yang bisa dimainkan tanpa internet.
+| Kota Salju, Pohon Natal Berplakat & Seberang Sungai Terkunci | Bundaran HI `3×3`, Kantor Wali Kota 4 Tingkat & Klinik `2×2` |
+| :---: | :---: |
+| ![Kota Salju, Pohon Natal berplakat tahun 2026 & 2027, dan papan Seberang Sungai Terkunci](pratinjau/v62-kota-natal.png) | ![Bundaran HI 3x3, Kantor Wali Kota tingkat 4, dan Klinik 2x2 berambulans](pratinjau/v62-bundaran-hi.png) |
+| Pohon Natal hadiah tahunan dengan plakat **2026** / **2027** (bisa dikoleksi tiap tahun) & lahan seberang sungai terkunci untuk update berikutnya. | Landmark **Bundaran HI** (`+8%` bisnis & `+120` ruang hijau), **Kantor Wali Kota** berevolusi mengikuti level, dan bangunan `2×2` baru berdampingan dengan bangunan lama. |
 
-Kota hadiah mulai dari hari pertama. Surat bisa dibuka di menu **Surat**. Siapa pun yang memiliki link atau file hadiah bisa membacanya. Kirim link lengkap termasuk bagian setelah tanda pagar. Mengubah surat setelah membuat link tidak mengubah isi link yang sudah dikirim.
+| Mode Pindah Bangunan (`10%–20%`, Dekorasi Gratis) | Pratinjau Hijau/Merah Multi-Petak |
+| :---: | :---: |
+| ![Konfirmasi Mode Pindah Rumah dengan biaya 53 koin](pratinjau/v62-pindah.png) | ![Pratinjau hijau merah 2x2 saat memasang Kantor Wali Kota](pratinjau/v62-pratinjau-petak.png) |
+| Geser atau ketuk bangunan untuk memindahkannya tanpa mereset level maupun koin. Lengkap dengan tombol **Urungkan Pindah (10 detik)**. | Petak hijau berarti lahan cocok, petak merah menandakan terhalang bangunan lain, sungai, atau area terkunci. |
 
-## Main sebagai wali kota
+| Panen Koin Emas di Atas Atap | Teaser Bangunan Terkunci (🔒) |
+| :---: | :---: |
+| ![Ikon koin emas menempel tepat di atas atap rumah dan toko](pratinjau/v62-koin-atap.png) | ![Menu Taman dengan Bundaran HI, Monas terkunci, dan Istana Presiden terkunci](pratinjau/v62-menu-terkunci.png) |
+| Koin muncul tiap 1 jam game (maks. 3 jam tersimpan). Ketuk atau geser jari untuk memanen koin sekaligus. | Teaser bangunan pasca-Natal (**Pabrik**, **PLTN**, **Monas**, **Istana Presiden**) tampil bergembok di menu gulir horizontal. |
 
-- Bangun jalan terlebih dahulu, lalu ketuk **Hunian**. Bangun dua rumah di petak bertanda +. Gunakan **Cari lahan** untuk menuju petak kosong.
-- Tekan **Selesai** untuk kembali ke menu utama dan ambil hadiah di **Misi**. Ada 10 misi. Taman Cinta terbuka setelah misi kesembilan.
-- Tahan lalu tarik jalan dari petak kosong. Jaringan utama dimulai dari ruas pertama yang masih ada. Kota lama tetap memakai Balai Kota. Ketuk bangunan untuk meningkatkan kapasitasnya atau membongkarnya.
-- Di **Kelola**, atur pajak dan layanan. Lihat kebutuhan warga di bagian bawah panel. Pendapatan dan biaya masuk ke kas setiap tengah malam.
-- Geser peta untuk menjelajah. Cubit layar atau putar roda tetikus untuk mengatur zoom. Tekan Spasi untuk jeda, angka 1–6 untuk menu bangun, dan Esc untuk menutup panel.
+| Pajak RI Terpisah & Laporan APBD | Event Natal & Presiden Bima |
+| :---: | :---: |
+| ![Menu Kelola kota menampilkan PPh 21, PPN dan PPh Badan, serta PBB-P2](pratinjau/v62-pajak-apbd.png) | ![Dialog Event Natal Presiden Bima bertopi Santa](pratinjau/v62-event-natal.png) |
+| **PPh 21** (warga), **PPN & PPh Badan** (bisnis), dan **PBB-P2** (bangunan) terpisah lengkap dengan *Catatan Pajak RI (Akuntansi)*. | Setiap **20–28 Desember**, Presiden Bima memakai topi Santa dan membagikan hadiah Natal + Pohon Natal kenangan tahunan. |
 
-## Menyimpan kota
+| Suasana Salju Malam & Lampu Berkelip | Perkenalan Wali Kota (Tutorial 7 Langkah) |
+| :---: | :---: |
+| ![Suasana kota bersalju di malam hari dengan lampu Natal berkelip](pratinjau/v62-salju-malam.png) | ![Layar perkenalan Wali Kota dan Nama Kota di v6.2 live](pratinjau/v62-intro-walikota.png) |
+| Salju jatuh lembut & lampu warna-warni menyala saat malam (bisa dimatikan lewat mode hemat baterai di **Pengaturan**). | Mulai dari lahan kosong, isi sendiri nama wali kota & nama kota, dipandu Presiden Bima sampai kota hidup. |
 
-Progres tersimpan di browser yang digunakan. Sebelum memindahkan atau mengganti file, gunakan **Pengaturan → Unduh progres**. Gunakan **Muat progres** untuk memulihkannya.
+---
 
-## Mengembangkan game
+## Apa yang Baru (Riwayat Update)
 
-Sunting `src/` lalu jalankan `node build.cjs` untuk membuat ulang kedua file HTML. Font Jersey 10 dan Nunito disertakan bersama lisensi OFL di `assets/`. Tidak ada layanan eksternal yang dibutuhkan saat bermain.
+### `v6.2` · 21 Desember 2026 *(Versi Live)*
+- **Pohon Natal Tahunan (Hadiah Event):** dihapus dari menu Level 1 & tidak bisa dibeli. Didapat 1× per tahun dari **Event Natal** atau **Surat Natal** (`surat-natal-2026`), dicatat per tahun (`christmasTree[YYYY]`), dilengkapi **plakat tahun kecil (`2026`, `2027`, dst.)**, 0 biaya & 0 koin, **gratis dipindah**, dan wajib **centang konfirmasi** sebelum bisa dibongkar.
+- **Lahan Seberang Sungai Terkunci (`y <= -6`):** ditandai tint sejuk & papan **`🔒 Seberang Sungai · Terkunci / Tunggu update berikutnya`** sampai siap dibuka pada update berikutnya (save V1 lama tetap aman).
 
-- `node tests/stage2.cjs` menguji gestur sentuh, rotasi, pratinjau, konfirmasi bangun dan bongkar, serta ukuran layar. Tambahkan URL untuk menguji situs.
-- `node tests/upgrade-v2.cjs` memeriksa progres tahap 1 setelah memperbarui game.
-- `node tests/stage1.cjs` menguji lahan kosong, simpan otomatis, buka ulang, dan pemulihan versi pertama. Gunakan `node tests/stage1.cjs URL --timer` untuk menyertakan pengujian 30 detik di situs.
-- `node tests/campaign.cjs` menguji lahan kosong serta kompatibilitas misi dan layanan di kota lama.
-- `node tests/play.cjs` menggunakan Playwright dengan Chromium untuk menguji antarmuka, salinan hadiah, dan penyimpanan. Atur variabel lingkungan `BROWSER_BIN` jika lokasi Chromium berbeda dari bawaan Playwright.
+### `v6.1` · 21 Desember 2026
+- **Lagu Latar Musiman & 12 Efek Suara Interaktif:** musik latar kotak musik Natal (Desember) & tema kota hangat (bulan lain) plus efek suara bangun, panen koin (combo naik), pindah, bongkar, tingkatkan, urungkan, error, dan tombol UI. Kontrol terpisah di **Pengaturan** (**Musik latar** & **Efek suara**).
+- **Mode Pindah + Undo 10 Detik:** tombol **Pindah** di samping **Bongkar** dan di detail bangunan. Biaya 10% (Lv 1), 15% (Lv 2), 20% (Lv 3+), dan **gratis** untuk dekorasi & Kantor Wali Kota. Level, koin, dan timer tetap utuh.
+- **Perbaikan Bug Koin Melayang:** batas atap kini dihitung langsung saat menggambar sprite (bebas efek *canvas farbling* `getImageData`), sehingga ikon koin selalu menempel tepat di atas atap pemiliknya.
+- **Ukuran Multi-Petak (`1×1`–`4×4`) & Pratinjau Hijau/Merah:** bangunan di save lama tetap `1×1` tanpa ada yang terhapus; bangunan baru mengikuti ukuran barunya (`Apartemen`, `Kantor`, `Klinik`, `Sekolah`, `Kantor Wali Kota` = `2×2`; `Bundaran HI` = `3×3`).
+- **Kantor Wali Kota (`2×2`, gratis):** menjadi bangunan pertama di tutorial 7 langkah dengan **4 tingkat tampilan** mengikuti level kota (Lv 1–2, 3–5, 6–9, 10+). Save lama otomatis ditawari memasang Kantor Wali Kota gratis.
+- **Bundaran HI (`3×3`, Lv 3):** landmark unik berbonus **`+8%` pemasukan bisnis** & **`+120` ruang hijau**.
+- **Teaser Bangunan Terkunci (🔒):** Pabrik (`2×2`), PLTN (`3×3`), Monas (`3×3`), dan Istana Presiden (`4×4`).
 
+### `v6.0` · 21 Desember 2026
+- **Musim Salju & Event Natal (20–28 Desember):** atap, pohon, dan rumput bersalju, salju turun lembut (toggle hemat baterai), Presiden Bima bertopi Santa, hadiah Natal 1× per tahun, & lampu malam berkelip.
+- **Pajak Indonesia Terpisah (APBD):** PPh 21 Warga, PPN & PPh Badan Bisnis, dan PBB-P2 Bangunan beserta ringkasan akuntansi.
+
+### `v5.0`–`v5.2`
+- **Panen Koin per Bangunan:** ikon koin muncul tiap 1 jam game (maks. 3 jam), bisa diketuk atau *tap-swipe* untuk panen massal dengan animasi koin terbang ke saldo.
+- **Kepuasan 3 Ekspresi:** ikon bahagia/biasa/marah dengan daftar alasan detail saat diketuk.
+- **PWA, Auto-Update & Koin Offline:** bisa dipasang di layar utama Android & iPhone (safe-area notch, anti-zoom iOS), surat otomatis dari `surat.json`, koin offline maksimal 8 jam, dan perlindungan anti-abuse (anti farming bangun-bongkar, anti ubah jam HP lewat validasi `Date` server saat online).
+
+### `v1`–`v4`
+- Lahan kosong & autosave IndexedDB, kontrol sentuh (pan, pinch zoom, drag jalan), konfirmasi bangun/bongkar, loading screen animasi rumah pixel (`loading.js`), dan tutorial wajib Presiden Bima dengan form nama kota & wali kota.
+
+---
+
+## Segera Hadir (Rencana Update Berikutnya)
+
+- **Lahan Seberang Sungai** dibuka untuk perluasan distrik baru
+- **Industri / Pabrik** (asap beranimasi & sistem polusi)
+- **PLTN** (Level 8)
+- **Monas** (Level 8) & **Istana Presiden** (Level 10)
+- **3 Musim Lainnya:** Hujan (genangan & warga berpayung), Kemarau (warna hangat & layang-layang), dan Semi (sakura)
+- **Event Tahunan:** Tahun Baru, Ulang Tahun (5 Jan), Anniversary (27 Jan), Imlek, Ramadan, Lebaran, & 17 Agustus
+
+---
+
+## Cara Bermain Singkat
+
+- Mulai dengan **Jalan** (tahan lalu tarik di HP untuk jalan panjang), lalu pasang **Kantor Wali Kota** (gratis) dan ikuti panduan Presiden Bima.
+- Ketuk **Pindah** untuk menata ulang kota, **Bongkar** untuk melepas bangunan (kembali 50%), atau ketuk langsung bangunan untuk meningkatkan levelnya.
+- Ketuk gelembung **koin emas** di atas atap (atau geser jari melewatinya) untuk panen koin.
+- Cek **Kelola** untuk mengatur pajak RI, melihat saldo harian (APBD), & kebutuhan listrik/air/taman/kesehatan/pendidikan.
+- Cek **Surat** untuk membaca pesan baru yang terkirim otomatis dari `surat.json`.
+
+---
+
+## Catatan Pengembang
+
+- **Build:** sunting kode di `src/`, naikkan `"version"` di `package.json`, lalu jalankan `node build.cjs` untuk memperbarui `index.html`, `Happy Pixel.html`, dan `sw.js`. File `loading.js` asli tetap utuh tanpa perubahan.
+- **Kirim surat baru:** tambahkan objek di `surat.json` dengan `id` unik, lalu push ke `main`.
+- **Buka lahan seberang sungai:** ubah `NORTH_BANK_LOCKED = false` di `src/model.js`, naikkan versi, build, lalu push.
+- **Checklist rilis:** selalu perbarui bagian **Pratinjau Terbaru** & **Apa yang Baru** di `README.md` serta `PROGRESS.md` setiap kali merilis update.
+- **Pengujian otomatis (14/14 lulus pada `v6.2`):** `stage6-xmas-northlock`, `stage6-audio`, `stage6-move-and-coins`, `stage6-multitile`, `stage6-christmas-tax`, `step1-cozy`, `exploit-and-save`, `stage4`, `stage3`, `stage2`, `stage1`, `upgrade-v2`, `campaign`, dan `play` (dijalankan dengan Playwright & Chromium).

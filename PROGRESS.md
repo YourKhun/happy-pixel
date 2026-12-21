@@ -1,59 +1,60 @@
-# Happy Pixel · Catatan serah terima
+# Happy Pixel · Catatan Status & Serah Terima (`v6.2`)
 
-**Pekerjaan dihentikan atas permintaan pemilik saat tahap 3 sedang diuji.** Versi lokal dan versi publik berbeda. Buka `index.html` di folder ini untuk melihat tutorial Presiden terbaru.
+**Status terkini:** **Happy Pixel v6.2** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. Seluruh 14 suite pengujian otomatis lulus 100% tanpa error, dan file `loading.js` asli tetap utuh tidak tersentuh.
 
 | Versi | Lokasi | Status |
 | --- | --- | --- |
-| v4 · tahap 3 | `index.html` dan `Happy Pixel.html` | Hasil lokal yang sama. Tutorial sudah bisa dicoba, masih ada satu kegagalan uji kompatibilitas. Belum diterbitkan. |
-| v3 · tahap 2 | [Link game yang aktif](https://kota-amora.ratedpike5.chatgpt.site) dan `arsip/versi-3.html` | Versi publik terakhir saat pengerjaan dihentikan. Belum memuat tutorial. |
-| v2 · tahap 1 | `arsip/versi-2.html` | Versi awal lahan kosong dan penyimpanan IndexedDB. |
-| v1 | `Kota Amora.html` | Versi pertama dengan kota yang sudah terbangun. Dipakai dalam tes migrasi. |
+| **v6.2 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Pohon Natal tahunan + plakat, seberang sungai terkunci, lagu & SFX, Mode Pindah, multi-petak, Bundaran HI, Pajak RI, Salju & Natal. |
+| v5 | `arsip/versi-5.html` · tag `backup-v5-pre-a` | Arsip cadangan sebelum perbaikan anti-exploit. |
+| v3 · tahap 2 | `arsip/versi-3.html` | Arsip kontrol sentuh tahap 2. |
+| v2 · tahap 1 | `arsip/versi-2.html` | Arsip lahan kosong & IndexedDB. |
+| v1 | `Kota Amora.html` | Arsip kota awal (dipakai tes migrasi). |
 
-## Yang sudah selesai
+---
 
-- **Dasar game.** Peta pixel isometrik, jalan, hunian, bisnis, layanan, taman, simulasi warga, pajak, misi, dan surat pribadi. Kota bisa dimainkan dengan membuka HTML hasil build. Versi web juga dapat membuat link hadiah.
-- **Tahap 1.** Kota baru dimulai dari rumput dan sungai dengan 5.000 koin dan 0 warga. Progres disimpan di IndexedDB setelah perubahan, setiap 30 detik, dan ketika halaman disembunyikan. Salinan lama dari localStorage dipertahankan. Reset dan pemuatan kota pengganti memerlukan konfirmasi.
-- **Tahap 2 sesuai brief awal.** Geser satu jari, zoom dua jari mengikuti titik sentuh, tahan lalu tarik untuk merancang jalan, pratinjau biaya dan saldo, konfirmasi bangun serta bongkar satu objek, urungkan, dan tampilan mendatar. Dukungan layar penuh dan penguncian orientasi mengikuti browser.
-- **Tahap 3, implementasi lokal.** Presiden Bima memiliki potret pixel dan dialog enam langkah. Pemain dapat melewati tutorial dan membukanya kembali melalui **Pengaturan → Panduan Presiden**. Progres mengikuti bangunan yang terhubung ke jaringan jalan. Pilihan melewati atau menyelesaikan panduan ikut disimpan.
+## Ringkasan Fitur yang Sudah Live (`v6.2`)
 
-## Alur tutorial di versi lokal
+- **Dasar & Penyimpanan:** kota baru dimulai dari lahan kosong + sungai (`5.000` koin, `0` warga), 1 akun permanen (`slot = 'original'`), autosave IndexedDB (`DB_NAME='HappyPixel'`, `DB_SCHEMA=1`, `SAVE_VERSION=2`), kompatibel migrasi save `v1`, `v2`, `v3`, `v5`, dan `v6` tanpa menghapus bangunan lama.
+- **PWA Android & iPhone:** `manifest.webmanifest`, `sw.js` auto-update & main offline, ikon `192`/`512`/`maskable`/`apple-touch-icon.png` (`180×180`), safe-area notch iOS, anti-zoom gestur iOS, `loading.js` terpasang utuh.
+- **Surat Otomatis:** `surat.json` disinkron otomatis saat online (termasuk tombol klaim Pohon Natal dari `surat-natal-2026`).
+- **Tutorial Wajib 7 Langkah:** form nama wali kota & kota → Jalan (4 ruas) → **Kantor Wali Kota (`2×2`, gratis)** → 3 Rumah → Air & Listrik → Toko roti → Taman → Klinik (`2×2`) + bonus `+1.000` koin.
+- **Multi-Petak (`1×1`–`4×4`) & Pratinjau Hijau/Merah:** bangunan lama tetap `1×1`, bangunan baru memakai ukuran baru. Termasuk **Kantor Wali Kota** (4 tingkat visual: Lv 1/3/6/10) dan **Bundaran HI (`3×3`, Lv 3, `+8%` bisnis, `+120` hijau)**.
+- **Teaser Terkunci (🔒):** Pabrik (`2×2`), PLTN (`3×3`, Lv 8), Monas (`3×3`, Lv 8), dan Istana Presiden (`4×4`, Lv 10).
+- **Mode Pindah + Undo 10 Detik:** tombol **Pindah** di sebelah **Bongkar** & di detail bangunan. Biaya 10% (Lv 1), 15% (Lv 2), 20% (Lv 3+), gratis untuk dekorasi & Kantor Wali Kota. Level, koin, & timer tetap utuh.
+- **Perbaikan Koin Melayang:** tinggi atap & masker klik dihitung langsung saat menggambar (`spriteOf` di `src/world.js` & `src/pixel.js`) tanpa `getImageData()`, kebal *canvas farbling*.
+- **Pajak Indonesia Terpisah & Kepuasan:** PPh 21, PPN & PPh Badan, PBB-P2 + *Catatan Pajak RI (Akuntansi)*, plus kepuasan 3 ekspresi dengan rincian alasan.
+- **Anti-Abuse & Ekonomi Cozy:** koin per bangunan (tiap 1 jam game, maks 3 jam, *tap-swipe*), koin offline maks 8 jam/kunjungan (16 jam/24 jam), refund 50% dari `b.paid`, anti build-demolish farming (`peak` / `peakUpgrades`), ledger `claimed`, validasi `Date` server hanya saat online (tanpa hukuman saat offline).
+- **Musim Salju, Event Natal & Pohon Natal Tahunan:** musim salju otomatis di Desember (toggle hemat baterai), Presiden Bima bertopi Santa, Pohon Natal **dihapus dari menu Level 1**, diklaim 1×/tahun (`christmasTree[YYYY]`), berplakat tahun (`2026`/`2027`), gratis pindah, wajib centang konfirmasi sebelum dibongkar. Save lama dengan pohon Natal otomatis tercatat `2026`.
+- **Lahan Seberang Sungai Terkunci:** `y <= -6` terkunci lewat `NORTH_BANK_LOCKED = true` di `src/model.js` dengan papan `Seberang Sungai · Terkunci / Tunggu update berikutnya` (save V1 lama tetap tidak terkunci).
+- **Musik Latar & Efek Suara (`src/audio.js`):** BGM musiman prosedural (kotak musik Natal & kota cozy hangat, filter malam lebih lembut) + 12 efek suara interaktif (`tap`, `open`, `close`, `error`, `build`, `coin`, `pick`, `move`, `undo`, `demolish`, `upgrade`, `win`). Kontrol terpisah di **Pengaturan**.
 
-| Langkah | Target |
-| --- | --- |
-| 1 | Jalan pertama. Rancangan awal menawarkan 4 ruas dengan konfirmasi. |
-| 2 | 3 rumah terhubung ke jalan |
-| 3 | Menara air dan PLTB |
-| 4 | Toko roti |
-| 5 | Taman |
-| 6 | Klinik |
+---
 
-Ketuk petak kuning yang disarankan lalu pilih **Bangun**. Rancangan awal dan semua target menghabiskan 4.850 koin. Pada tes yang selesai sebelum pergantian hari, saldo akhir 150 koin tanpa klaim hadiah misi.
+## Pratinjau di GitHub
 
-## Bug dan hasil uji terakhir
+Seluruh tangkapan layar terbaru tersimpan di folder `pratinjau/v62-*.png` dan ditampilkan langsung di [README.md](README.md) agar perkembangan game mudah dilihat di halaman repo GitHub.
 
-- **Terbuka — dialog menutupi Pengaturan pada alur migrasi v1.** Dalam `tests/stage1.cjs`, muat simpanan kota lama yang seluruh target tutorialnya sudah terpenuhi, tutup dialog migrasi, lalu muat ulang. Tes kehabisan waktu saat mengetuk Pengaturan. Indikasinya, dialog akhir tutorial masih tampil di depan tombol. Belum dipastikan apakah yang perlu disesuaikan adalah perilaku dialog, urutan tes, atau keduanya. Pemeriksaan data lama sebelum titik tersebut lulus. Belum ada bukti progres hilang.
-- **Perbedaan target yang terlihat pemain.** Misi lama pertama memberi hadiah setelah 2 rumah. Tutorial Presiden meminta 3 rumah. Dua penghitung itu masih berjalan terpisah.
-- **Sudah diperbaiki sebelum pekerjaan dihentikan.** Pada layar 640 × 360, menu sempat menutupi petak panduan. Posisi petak sekarang mengikuti ruang layar yang tersedia. Pengujian tutorial selesai sampai klinik.
-- **Lulus pada profil browser uji.** `tests/stage3.cjs` menguji enam ukuran layar, lewati, lanjutkan, batal, urungkan, muat ulang, dan penyelesaian tutorial. Tes sentuh tahap 2 dan pemuatan kota v2 ke v4 juga lulus. Uji kampanye lama lulus.
-- **Batas verifikasi.** Pengujian memakai Chromium dengan simulasi sentuh. Belum ada pengujian di HP Android fisik, pengujian tutup paksa Android, atau pengujian publik v4.
+---
 
-## Yang belum dikerjakan
+## Hasil Uji Terakhir (`v6.2`)
 
-`brief.md` adalah salinan persis dari **Brief Happy Pixel untuk GPT Astra (1).md**. Sejumlah persyaratan tambahan di versi ini belum diterapkan. Gunakan brief tersebut sebagai acuan kebutuhan dan catatan ini sebagai acuan kondisi kode. `README.md` memuat petunjuk yang ditulis saat tahap 2.
+Seluruh **14/14 suite otomatis** lulus tanpa error:
+- `tests/stage6-xmas-northlock.cjs` — Pohon Natal tahunan, plakat tahun, proteksi bongkar, kunci seberang sungai, migrasi save lama
+- `tests/stage6-audio.cjs` — unlock audio, BGM musiman, 12 SFX, toggle independen, persistensi & pause saat tab tersembunyi
+- `tests/stage6-move-and-coins.cjs` — anti-farbling koin atap (pan/zoom/reload/ketuk/bongkar) & Mode Pindah + Undo 10 detik
+- `tests/stage6-multitile.cjs` — multi-petak `1×1`–`4×4`, Kantor Wali Kota 4 tingkat, Bundaran HI `3×3`, teaser terkunci
+- `tests/stage6-christmas-tax.cjs` — musim salju, event Natal, pajak RI terpisah & APBD
+- `tests/step1-cozy.cjs`, `tests/exploit-and-save.cjs`, `tests/stage4.cjs`, `tests/stage3.cjs`, `tests/stage2.cjs`, `tests/stage1.cjs`, `tests/upgrade-v2.cjs`, `tests/campaign.cjs`, `tests/play.cjs`
 
-- **Jaringan fisik listrik dan air.** Versi ini masih memakai kapasitas kota, menara air, dan PLTB. Belum ada pompa di tepi sungai, kabel, pipa, jangkauan satu petak, indikator putus pasokan per bangunan, atau tampilan jaringan.
-- **Bongkar massal.** Belum ada pilihan banyak petak dengan drag, filter jenis objek, dan ringkasan pembongkaran massal. Konfirmasi satu objek dan urungkan sudah tersedia.
-- **Misi dan level baru.** Level masih berbasis XP. Syarat tiga misi per level, target warga per level, dan semua kunci bangunan dari brief terbaru belum diterapkan.
-- **Loading dan surat.** `loading.js` asli disertakan tanpa perubahan dan belum dipasang pada template. `surat.json` terpisah dan pembaruan surat otomatis belum ada. Surat yang ada memakai profil dan link hadiah.
-- **Tahap berikutnya.** PWA, service worker, pembaruan otomatis, koin offline maksimal 8 jam, klaim satu kali, dan tes Android asli belum dikerjakan. Katalog 100 objek belum lengkap. Zona taman hiburan dan editor coaster belum ada.
-- **Publikasi.** Tahap 3 belum diterbitkan. Tidak ada perubahan pada link aktif setelah permintaan berhenti.
+---
 
-## Berkas dan cara melanjutkan
+## Roadmap Setelah Natal
 
-- `src/` memuat sumber utama. Logika tutorial dan potret Presiden ada di `src/tutorial.js`. Tata letaknya ada di `src/tutorial.css`. Simulasi ada di `src/model.js`, penyimpanan di `src/storage.js`, kontrol di `src/touch.js`, dan alur permainan di `src/play.js` serta `src/game.js`.
-- `assets/` memuat font lokal Jersey 10 dan Nunito beserta lisensi OFL. Bangunan, tanaman, warga, ikon, potret, animasi, dan efek suara dibuat lewat kode. Tidak diperlukan unduhan sprite atau audio dari internet.
-- `build.cjs` menyatukan template, gaya, font, dan JavaScript. Jalankan `node build.cjs` dari folder ini untuk membuat ulang `index.html` dan `Happy Pixel.html`. Keduanya merupakan hasil build, jadi lakukan perubahan di `src/`. Build lokal tidak menerbitkan game.
-- `tests/` memuat tes. Tes model dapat dijalankan dengan `node tests/campaign.cjs`. Tes browser membutuhkan Playwright dan Chromium. Setelah tersedia, jalankan `node tests/stage3.cjs` untuk tutorial dan `node tests/stage2.cjs` untuk kontrol. `tests/upgrade-v2.cjs` asli mengambil versi lama dari riwayat Git lokal. Salinan HTML yang sama tersedia di `arsip/versi-2.html` jika riwayat Git tidak tersedia.
-- `pratinjau/` berisi tangkapan layar pengujian. `work/` berisi alat pemeriksaan lama dan pratinjau awal. Gunakan `index.html` untuk memainkan versi terbaru.
-- Database pemain, token, konfigurasi akun, riwayat Git, cache, dan paket npm terpasang tidak disertakan. Untuk memindahkan kota pribadi, gunakan **Pengaturan → Unduh progres** pada browser asal dan **Muat progres** di tujuan. Membuka file lokal tidak otomatis mengambil progres dari situs.
+1. **Surat Natal pribadi:** ganti isi `surat-natal-2026` di `surat.json` kapan saja lalu push ke `main`.
+2. **Audit daftar 24 bangunan baru** (menunggu daftar lengkap dari pemilik).
+3. **Buka lahan seberang sungai** (`NORTH_BANK_LOCKED = false` di `src/model.js`).
+4. **Industri/Pabrik, PLTN (Lv 8), Monas (Lv 8), & Istana Presiden (Lv 10).**
+5. **3 musim tambahan** (Hujan, Kemarau, Semi) & **event tahunan lainnya** (Tahun Baru, Ulang Tahun 5 Jan, Anniversary 27 Jan, Imlek, Ramadan, Lebaran, 17 Agustus).
+6. **Jaringan kabel/pipa fisik, bongkar massal, distrik baru, & taman hiburan/coaster.**
 
+> **Aturan rilis:** setiap kali merilis update baru, naikkan `"version"` di `package.json`, jalankan `node build.cjs`, perbarui screenshot `pratinjau/`, dan perbarui bagian **Pratinjau Terbaru** & **Apa yang Baru** di `README.md` serta `PROGRESS.md`.
