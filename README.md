@@ -1,4 +1,4 @@
-# Happy Pixel · Kota kita berdua (`v6.4`)
+# Happy Pixel · Kota kita berdua (`v6.5`)
 
 > Game simulasi kota pixel-art *cozy* khusus untuk dimainkan di HP (Android & iPhone) maupun desktop. Tersimpan otomatis permanen di satu akun, bisa dimainkan offline, dan selalu terbarui otomatis saat online.
 
@@ -20,7 +20,12 @@
 
 ---
 
-## Pratinjau Terbaru (`v6.4`)
+## Pratinjau Terbaru (`v6.5`)
+
+| Jangkauan Aliran Listrik (`PLTB`) (`v6.5`) | Jangkauan Aliran Air (`Menara air`) (`v6.5`) |
+| :---: | :---: |
+| ![Radius jangkauan listrik PLTB kuning dengan aliran di jalan](pratinjau/v65-range-listrik.png) | ![Radius jangkauan air bersih biru dengan aliran di jalan](pratinjau/v65-range-air.png) |
+| Radius jangkauan **listrik** & animasi pulsa aliran di sepanjang jalan saat memasang, memindah, atau mengetuk **PLTB**. | Radius jangkauan **air bersih**, **Klinik**, **Sekolah**, **Taman**, **Bundaran HI**, & **Kantor Wali Kota** tanpa merusak save lama. |
 
 | Event Kembang Api Tahun Baru (`v6.4`) | Presiden Bima · Ucapan & Hadiah Tahun Baru |
 | :---: | :---: |
@@ -56,7 +61,11 @@
 
 ## Apa yang Baru (Riwayat Update)
 
-### `v6.4` · 21 Desember 2026 *(Versi Live)*
+### `v6.5` · 24 Desember 2026 *(Versi Live)*
+- **Radius Jangkauan Listrik, Air & Utilitas + Aliran di Jalan:** menampilkan jangkauan berbentuk berlian saat memasang, memindah, atau mengetuk **PLTB** (6–8 petak, kuning), **Menara air** (6–8 petak, biru), **Klinik** (7–9 petak), **Sekolah** (7–9 petak), **Taman** (4–6 petak), **Air mancur** (5–7 petak), **Taman cinta** (6 petak), **Bundaran HI** (8 petak), dan **Kantor Wali Kota** (6–9 petak).
+- Pulsa aliran listrik & air bergerak di sepanjang jalan dalam radiusnya. Detail bangunan menampilkan `Jangkauan`, `Bangunan terjangkau`, dan status `Aliran listrik / air` beserta peringatan lembut di **Kelola** (save lama tetap aman 100%).
+
+### `v6.4` · 21 Desember 2026
 - **Event Kembang Api Tahun Baru (1–3 Januari):**
   - Pada **1 Januari**, pertunjukan kembang api pixel (**bentuk hati**, *double peony*, & *starburst* dengan efek suara lembut) otomatis menyala **tepat pukul `00.00`** jika game sedang terbuka (walau kota dijeda), **atau** langsung saat game dibuka/dilanjutkan pada tanggal **1 Januari** (tidak spam saat dibuka ulang kedua kalinya).
   - Langit siang otomatis meredup menjadi senja romantis agar kembang api tetap berkilau jelas, lengkap dengan hadiah **+500 koin** (1× per tahun), latar malam berkembang api pada potret **Presiden Bima**, dan tombol putar ulang **Kembang Api 🎆** sepanjang hari 1 Januari.
