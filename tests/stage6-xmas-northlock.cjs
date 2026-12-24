@@ -116,24 +116,23 @@ async function run(){
   assert.equal(await p.evaluate(()=>reason(state,city,1,-1,'xmas_tree')),'Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
   console.log('PASS: 2026 tree claimed via surat-natal-2026, anti-duplicate, 0 upkeep/coins, free move, year plaque 2026');
 
-  // 3. Verify keepsake demolish guard: button disabled until #confirmKeepsake checked!
+  // 3. Verify limited keepsake protection: Bulldozer blocked, inspect offers "Simpan" (Store), never lost & re-placeable in July!
+  await p.evaluate(()=>{seasonDateOverride='2026-07-15T12:00:00';hud();render()});
+  assert.match(await p.evaluate(()=>reason(state,city,0,-1,'clear')),/limited.*Simpan/i,'Bulldozer must protect limited Christmas Tree');
   await tapTile(0,-1);
-  assert.match(await p.locator('#dialog').textContent(),/KENANGAN NATAL 2026/);
-  await tap('remove');
-  const guardBefore=await p.evaluate(()=>{
-   const rb=document.querySelector('[data-do="confirmRemove"]');
-   return {disabled:rb.disabled,hasCheck:!!document.getElementById('confirmKeepsake')};
-  });
-  assert.deepEqual(guardBefore,{disabled:true,hasCheck:true},'Demolish button must start disabled for xmas_tree');
-  // Even calling confirmWork directly must refuse without checked box!
-  await p.evaluate(()=>confirmWork('confirmRemove'));
-  assert.equal(await p.evaluate(()=>state.cells['0,-1']?.t),'xmas_tree','Unchecked confirmWork must refuse deletion');
-  // Check checkbox -> button enables, then Cancel to keep the tree!
-  await p.locator('#confirmKeepsake').check();
-  assert.equal(await p.evaluate(()=>document.querySelector('[data-do="confirmRemove"]').disabled),false);
-  await tap('close');
-  assert.equal(await p.evaluate(()=>state.cells['0,-1']?.t),'xmas_tree');
-  console.log('PASS: Keepsake demolish guard disables button until checkbox is checked');
+  assert.match(await p.locator('#dialog').textContent(),/BARANG LIMITED/);
+  assert.equal(await p.locator('[data-do="remove"]').count(),0,'Demolish button must not appear on limited tree');
+  await tap('storeKeepsake');
+  await p.waitForFunction(()=>savePending===0);
+  assert.equal(await p.evaluate(()=>state.cells['0,-1']),undefined,'Stored tree leaves the tile cleanly');
+  assert.equal(await p.evaluate(()=>state.christmasTree?.['2026']),true,'Ownership stays preserved when stored');
+  assert.equal(await p.evaluate(()=>pendingTreeYear(state)),2026,'Stored tree can be placed back anytime (even outside December!)');
+  // Re-place the 2026 tree right back in July!
+  await tap('placeXmasTree');
+  await tapTile(0,-1);
+  await tap('confirmBuild');
+  assert.equal(await p.evaluate(()=>state.cells['0,-1']?.year),2026);
+  console.log('PASS: Limited keepsake tree protected from Bulldozer, stores safely, and re-places anytime (even in July)');
 
   // 4. Advance to Dec 25, 2027 -> award a SECOND tree (year 2027) while keeping 2026 tree!
   await p.evaluate(()=>{seasonDateOverride='2027-12-25T10:00:00';hud();render()});

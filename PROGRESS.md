@@ -1,10 +1,11 @@
-# Happy Pixel · Catatan Status & Serah Terima (`v6.5`)
+# Happy Pixel · Catatan Status & Serah Terima (`v6.6`)
 
-**Status terkini:** **Happy Pixel v6.5** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. File `loading.js` asli tetap utuh tidak tersentuh.
+**Status terkini:** **Happy Pixel v6.6** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. File `loading.js` asli tetap utuh tidak tersentuh.
 
 | Versi | Lokasi | Status |
 | --- | --- | --- |
-| **v6.5 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Radius jangkauan & pulsa aliran listrik, air, dan utilitas di peta + info keterjangkauan di `inspect()` & `manage()`. |
+| **v6.6 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Pohon Natal limited kini memakai tombol **Simpan** (kebal *bulldozer*, tidak bisa hilang, bisa dipasang lagi kapan saja walau di luar musim dingin). |
+| v6.5 | Riwayat Git `fd3c3fe` | Radius jangkauan & pulsa aliran listrik, air, dan utilitas di peta + info keterjangkauan di `inspect()` & `manage()`. |
 | v6.4 | Riwayat Git `20cbb2e` | Surat terjadwal otomatis (`mulai` + `isi64` anti-spoiler) dan **Event Kembang Api Tahun Baru**. |
 | v6.3 | Riwayat Git `27e048e` | Perbaikan tap iOS Safari, 3-way drag-to-build, pratinjau merah saat koin kurang, plus seluruh fitur `v6.2`. |
 | v6.2 | Riwayat Git `1684a31` | Pohon Natal tahunan + plakat, seberang sungai terkunci, lagu & SFX, Mode Pindah, multi-petak, Bundaran HI, Pajak RI, Salju & Natal. |

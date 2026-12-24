@@ -241,13 +241,13 @@ function inspect(b){
  if(b.t==='xmas_tree'){
   const yr=b.year||2026,ready=city.linked(b.x,b.y,w);
   show('Pohon Natal '+yr,'xmas_tree',
-   '<small>KENANGAN NATAL '+yr+' · HADIAH EVENT</small>'+
-   '<p>Hadiah spesial Natal '+yr+' (tidak bisa dibeli). Tahun berikutnya kamu akan mendapat pohon baru, dan pohon ini tetap ada dengan plakat '+yr+'.</p>'+
+   '<small>KENANGAN NATAL '+yr+' · BARANG LIMITED</small>'+
+   '<p>Hadiah limited Natal '+yr+' (tidak bisa dibeli dan tidak bisa hilang). Boleh dipajang terus di luar musim dingin, atau disimpan ke koleksi dan dipasang lagi kapan saja.</p>'+
    row('Ruang hijau',fmt(types.xmas_tree[3].green))+
    row('Biaya perawatan','0 koin')+
-   row('Biaya pindah','Gratis','plus')+
+   row('Pindah / simpan','Gratis','plus')+
    row('Akses jalan',ready?'Terhubung':'Terputus',ready?'plus':'minus')+
-   actions(btn('startMove','Pindah'),btn('remove','Bongkar','danger')));
+   actions(btn('startMove','Pindah'),btn('storeKeepsake','Simpan','primary')));
   return
  }
  const text=Object.entries(effects).map(([k,n])=>row(label[k],fmt(n*b.l))).join('');

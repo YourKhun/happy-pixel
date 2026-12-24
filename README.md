@@ -1,4 +1,4 @@
-# Happy Pixel · Kota kita berdua (`v6.5`)
+# Happy Pixel · Kota kita berdua (`v6.6`)
 
 > Game simulasi kota pixel-art *cozy* khusus untuk dimainkan di HP (Android & iPhone) maupun desktop. Tersimpan otomatis permanen di satu akun, bisa dimainkan offline, dan selalu terbarui otomatis saat online.
 
@@ -61,7 +61,10 @@
 
 ## Apa yang Baru (Riwayat Update)
 
-### `v6.5` · 24 Desember 2026 *(Versi Live)*
+### `v6.6` · 24 Desember 2026 *(Versi Live)*
+- **Pohon Natal Limited Tidak Bisa Hilang:** tombol **Bongkar** pada **Pohon Natal** diganti menjadi **Simpan** (gratis) dan dilindungi dari mode **Bongkar** (*bulldozer*). Pohon Natal boleh dipajang terus di luar musim dingin, atau disimpan ke koleksi dan dipasang kembali kapan saja tanpa menghapus kenangan tahunnya.
+
+### `v6.5` · 24 Desember 2026
 - **Radius Jangkauan Listrik, Air & Utilitas + Aliran di Jalan:** menampilkan jangkauan berbentuk berlian saat memasang, memindah, atau mengetuk **PLTB** (6–8 petak, kuning), **Menara air** (6–8 petak, biru), **Klinik** (7–9 petak), **Sekolah** (7–9 petak), **Taman** (4–6 petak), **Air mancur** (5–7 petak), **Taman cinta** (6 petak), **Bundaran HI** (8 petak), dan **Kantor Wali Kota** (6–9 petak).
 - Pulsa aliran listrik & air bergerak di sepanjang jalan dalam radiusnya. Detail bangunan menampilkan `Jangkauan`, `Bangunan terjangkau`, dan status `Aliran listrik / air` beserta peringatan lembut di **Kelola** (save lama tetap aman 100%).
 
