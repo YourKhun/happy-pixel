@@ -55,9 +55,9 @@ screen.addEventListener('pointerdown',e=>{
  if(!mode&&!panel&&e.button===0){
   const cpos=canvasPoint(pos);
   if(findCollectBubble(...cpos,20)){
-   gesture={kind:'collect',streak:0,collected:0};
+   gesture={kind:'collect',streak:0};
    const got=collectBubbleAt(...cpos,20,0);
-   if(got){gesture.streak=1;gesture.collected+=got}
+   if(got)gesture.streak=1
    return
   }
  }
@@ -84,7 +84,7 @@ function movePointer(pos){
  if(m.kind==='pinch'){pinchDirty=true;return}
  if(m.kind==='collect'){
   const got=collectBubbleAt(...canvasPoint(pos),24,m.streak);
-  if(got){m.streak++;m.collected+=got}
+  if(got)m.streak++
   return
  }
  if(m.kind==='pendingDrag'&&pending){
@@ -148,7 +148,6 @@ function endPointer(e){
  const last=gesture;
  gesture=null;
  if(last?.kind==='collect'){
-  if(last.collected>0)changed();
   return
  }
  if(last?.kind==='pendingDrag'){
@@ -254,6 +253,15 @@ screen.addEventListener('wheel',e=>{
  e.preventDefault();
  if(!pointers.size)zoom(camera.zoom*(e.deltaY<0?1.12:1/1.12),...canvasPoint([e.clientX,e.clientY]))
 },{passive:false});
+$('build').addEventListener('wheel',e=>{
+ const list=$('build').querySelector('.items');
+ if(!list||list.scrollWidth<=list.clientWidth+2)return;
+ const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(!delta)return;
+ e.preventDefault();
+ const step=e.deltaMode===1?delta*28:e.deltaMode===2?delta*list.clientWidth:delta;
+ list.scrollLeft+=step;
+},{passive:false});
 window.addEventListener('blur',forgetGesture);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)forgetGesture()});
 
@@ -321,6 +329,7 @@ async function toggleLandscape(){
 }
 function resizeGame(){
  forgetGesture();fit();landscapeLabel();
+ if(typeof syncTrayArrows==='function')syncTrayArrows();
  if(guideTarget&&!panel)focusGuideSpot(guideTarget)
 }
 document.addEventListener('fullscreenchange',resizeGame);

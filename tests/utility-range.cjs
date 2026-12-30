@@ -36,13 +36,15 @@ async function run(){
     '-1,1':{x:-1,y:1,t:'home',l:1,paid:350},'0,1':{x:0,y:1,t:'home',l:1,paid:350},
     '1,1':{x:1,y:1,t:'shop',l:1,paid:480},'2,1':{x:2,y:1,t:'cafe',l:1,paid:680},
     '0,-1':{x:0,y:-1,t:'power',l:1,paid:920},'1,-1':{x:1,y:-1,t:'water',l:1,paid:850},
-    '8,1':{x:8,y:1,t:'home',l:1,paid:350} // intentionally outside power/water range (dist ~8 > 6)
+    '8,1':{x:8,y:1,t:'home',l:1,paid:350} // Served by a long road until it is disconnected below.
    };
    state.pop=54;state.money=4000;state.minute=660;
    paused=true;closeDialog();changed();[camera.x,camera.y]=coords(1,0);render();
   });
 
-  // 1. Verify range math & level scaling
+  assert.equal(await p.evaluate(()=>city.powerCovered.has('8,1')&&city.waterCovered.has('8,1')),true);
+  await p.evaluate(()=>{delete state.cells['7,0'];changed()});
+  // Cutting one link disconnects the end of the road regardless of plant level.
   const ranges=await p.evaluate(()=>({
    p1:utilityRange('power',1,1),p2:utilityRange('power',2,1),p3:utilityRange('power',3,1),
    w1:utilityRange('water',1,1),c1:utilityRange('clinic',1,1),s1:utilityRange('school',1,1),
@@ -51,8 +53,8 @@ async function run(){
    nearP:city.powerCovered.has('0,1'),farP:city.powerCovered.has('8,1'),
    cov:coverageStats(state,city,state.cells['0,-1'])
   }));
-  assert.deepEqual(ranges,{p1:6,p2:7,p3:8,w1:6,c1:7,s1:7,pk1:4,hi:8,outP:1,outW:1,nearP:true,farP:false,cov:{covered:4,total:5,range:6}});
-  console.log('PASS: Utility range math, level scaling, and out-of-range detection verified');
+  assert.deepEqual(ranges,{p1:1,p2:1,p3:1,w1:1,c1:7,s1:7,pk1:4,hi:8,outP:1,outW:1,nearP:true,farP:false,cov:{covered:4,total:5,range:1}});
+  console.log('PASS: Connected utility network, one-tile reach, and out-of-range detection verified');
 
   // 2. Preview PLTB (power) range overlay & capture screenshot
   await p.evaluate(()=>{
@@ -71,7 +73,7 @@ async function run(){
   // 4. Inspect PLTB -> shows Jangkauan & Bangunan terjangkau
   await p.evaluate(()=>{choose(null);inspect(state.cells['0,-1'])});
   const powerText=await p.locator('#dialog').textContent();
-  assert.match(powerText,/Jangkauan Listrik.*6 petak/);
+  assert.match(powerText,/Jangkauan Listrik.*1 petak/);
   assert.match(powerText,/Bangunan terjangkau.*4 \/ 5/);
 
   // 5. Inspect far house -> shows Di luar jangkauan
@@ -83,8 +85,8 @@ async function run(){
   // 6. Manage -> shows out-of-range warning
   await p.evaluate(()=>{closeDialog();manage()});
   const mText=await p.locator('#dialog').textContent();
-  assert.match(mText,/1 bangunan di luar jangkauan listrik PLTB/);
-  assert.match(mText,/1 bangunan di luar jangkauan menara air/);
+  assert.match(mText,/1 bangunan tanpa sambungan kabel/);
+  assert.match(mText,/1 bangunan tanpa sambungan pipa/);
 
   assert.deepEqual(errors,[]);
   console.log('PASS: Utility range overlay, inspect coverage rows, and manage warnings verified');

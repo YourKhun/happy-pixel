@@ -64,7 +64,6 @@ function confirmWork(action){
  const previousExt=!!(previousGuide&&nextGuideAction(previousGuide).extension);
  record(valid);
  for(const [x,y] of valid)setCell(state,x,y,t);
- if(t==='clear')bubbles=bubbles.filter(p=>p.type!=='collect'||!!state.cells[p.id]);
  changed();
  if(t==='clear')sfx('demolish');else sfx('build',{size:newSize(t),type:t});
  choose(mode);
@@ -214,12 +213,13 @@ function handle(action){
  if(pending&&!['close','confirmBuild','confirmRemove','confirmMove'].includes(action))return;
  if(action.startsWith('group-')){
   const arr=groups[action.slice(6)],list=visibleTools(arr);
-  const pickTool=list.find(n=>!lockedTeasers[n])||list[0];
+  const pickTool=list.find(n=>!lockedTeasers[n]&&!levelLocked(n,city.level))||list[0];
   sfx('tap');choose(arr.includes(mode)?null:pickTool);return
  }
  if(action.startsWith('tool-')){
   const t=action.slice(5);
-  if(lockedTeasers[t]){sfx('error');toast(types[t][0]+' ('+newSize(t)+'×'+newSize(t)+') · '+lockedTeasers[t].note+'!');return}
+  if(lockedTeasers[t]){sfx('error');toast(types[t][0]+' ('+newSize(t)+'×'+newSize(t)+') · '+'Lv. '+lockedTeasers[t].lvl+' · Segera hadir'+'!');return}
+  if(levelLocked(t,city.level)){sfx('error');toast(tr('Unlocks at level ','Terbuka di level ')+buildingById[t].level);return}
   if(t==='bundaran_hi'){
    if(city.level<3){sfx('error');toast('Bundaran HI terbuka di Level 3 (sekarang Lv. '+city.level+')');return}
    if(activeCount(state,'bundaran_hi')>=1){sfx('error');toast('Bundaran HI sudah berdiri di kotamu');return}
@@ -254,6 +254,8 @@ function handle(action){
   case 'in':sfx('tap');zoom(camera.zoom*1.2);break;
   case 'out':sfx('tap');zoom(camera.zoom/1.2);break;
   case 'cancel':sfx('close');choose(null);break;
+  case 'trayPrev':sfx('tap');scrollTray(-1);break;
+  case 'trayNext':sfx('tap');scrollTray(1);break;
   case 'find':sfx('tap');findLot();break;
   case 'undo':{
    const h=historyList.pop();
@@ -268,12 +270,14 @@ function handle(action){
    }
    toast('Perubahan diurungkan');break
   }
+  case 'collectAll':collectAll();break;
+  case 'retrySave':retrySave();break;
   case 'settings':sfx('tap');settings();break;
   case 'personal':sfx('tap');personal();break;
   case 'profileSave':personalize();break;
   case 'music':toggleMusic();settings();break;
   case 'audio':toggleSound();settings();break;
-  case 'download':sfx('tap');save();download('Happy-Pixel-hari-'+state.day+'.json',JSON.stringify(state),'application/json');break;
+  case 'download':sfx('tap');save();download('Happy-Pixel-hari-'+state.day+'.json',encodeCity(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
@@ -301,7 +305,9 @@ function handle(action){
    }break;
   }
   case 'upgrade':{
-   const b=selected,cost=upgradeFee(b);
+   const b=selected;
+   if(!b||b.l>=buildingById[b.t].max)break;
+   const cost=upgradeFee(b);
    if(state.money<cost){sfx('error');toast('Koin belum cukup');$('dialog').querySelector('h2').textContent='Koin belum cukup';break}
    clearMoveUndo();
    if(!Number.isSafeInteger(state.peakUpgrades))state.peakUpgrades=activeUpgrades(state);
@@ -375,24 +381,6 @@ function hit(x,y){
  const [i,j]=unproject(x,y).map(Math.round);
  return city.occ.get(key(i,j))||state.cells[key(i,j)]
 }
-function findCollectBubble(x,y,radius=20){
- return bubbles.find(p=>p.type==='collect'&&Math.hypot(p.x-x,p.y-y)<radius)||null;
-}
-function collectBubbleAt(x,y,radius=20,streak=0){
- const p=findCollectBubble(x,y,radius);
- if(!p)return 0;
- const b=state.cells[p.id];
- if(!b||!b.bank)return 0;
- const gain=b.bank*tapUnit(b,city.support);
- const bank=b.bank;
- b.bank=0;
- state.money+=gain;
- p.type='done';
- spawnCoinFx(p.x,p.y,gain,bank);
- dingCoin(streak);
- $('stat0').textContent=fmt(state.money);
- return gain;
-}
 function tap(x,y){
  if(panel)return;
  const [i,j]=unproject(x,y).map(Math.round);
@@ -415,7 +403,7 @@ function tap(x,y){
  for(const p of bubbles)if(Math.hypot(p.x-x,p.y-y)<(p.type==='balloon'?23:16)){
   if(p.type==='warn'){sfx('tap');manage()}
   else if(p.type==='heart'){handle('mail')}
-  else if(p.type==='collect'){if(collectBubbleAt(x,y,20,0))changed()}
+  else if(p.type==='collect'){collectBubbleAt(x,y,20,0)}
   else if(!state.collected[p.id]){
    const n=p.type==='balloon'?150:75;historyList=[];state.collected[p.id]=true;state.money+=n;state.xp+=3;
    toast('Hadiah harian +'+n+' koin');ding(true);changed()
@@ -454,7 +442,7 @@ $('import').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
   if(file.size>500000)throw Error();
-  const data=validate(JSON.parse(await file.text()));
+  const data=decodeCity(JSON.parse(await file.text()));
   confirmLoad(data);
  }catch{closeDialog();toast('File progres tidak dapat dibaca')}
  e.target.value=''
@@ -498,7 +486,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  document.body.inert=true;
  const migrated=await loadState();
  if(typeof initSeasonPrefs==='function')initSeasonPrefs();
- initPWA();initHUD();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
+ initPWA();initHUD();initUpdates();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
  if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));

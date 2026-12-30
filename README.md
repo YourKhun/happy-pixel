@@ -1,4 +1,4 @@
-# Happy Pixel · Kota kita berdua (`v6.6`)
+# Happy Pixel · Kota kita berdua (`v6.7.0`)
 
 > Game simulasi kota pixel-art *cozy* khusus untuk dimainkan di HP (Android & iPhone) maupun desktop. Tersimpan otomatis permanen di satu akun, bisa dimainkan offline, dan selalu terbarui otomatis saat online.
 
@@ -20,7 +20,11 @@
 
 ---
 
-## Pratinjau Terbaru (`v6.5`)
+## Pratinjau Terbaru (`v6.7.0`)
+
+![Kota Cempaka dengan tombol Ambil Semua dan bangunan Gelombang 1](pratinjau/v67-kota.png)
+
+### Pratinjau v6.5
 
 | Jangkauan Aliran Listrik (`PLTB`) (`v6.5`) | Jangkauan Aliran Air (`Menara air`) (`v6.5`) |
 | :---: | :---: |
@@ -61,7 +65,11 @@
 
 ## Apa yang Baru (Riwayat Update)
 
-### `v6.6` · 24 Desember 2026 *(Versi Live)*
+### `v6.7.0` · 30 Desember 2026
+
+Ambil Semua memanen koin di seluruh kota. Pengaturan menampilkan riwayat simpan terakhir, ekspor dan impor. Pembaruan bisa ditunda sampai kamu siap. Ada 11 bangunan baru dan 24 pilihan Gelombang 1, termasuk warung, TK, pemadam kebakaran, dan perpustakaan.
+
+### `v6.6` · 24 Desember 2026
 - **Pohon Natal Limited Tidak Bisa Hilang:** tombol **Bongkar** pada **Pohon Natal** diganti menjadi **Simpan** (gratis) dan dilindungi dari mode **Bongkar** (*bulldozer*). Pohon Natal boleh dipajang terus di luar musim dingin, atau disimpan ke koleksi dan dipasang kembali kapan saja tanpa menghapus kenangan tahunnya.
 
 ### `v6.5` · 24 Desember 2026

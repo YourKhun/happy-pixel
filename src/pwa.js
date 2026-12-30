@@ -299,16 +299,7 @@ function initPWA(){
  }
  if(!('serviceWorker' in navigator))return;
  if(!(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))return;
- const hadController=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(!hadController||reloadingForUpdate)return;
-  reloadingForUpdate=true;
-  save();
-  toast('Memperbarui Happy Pixel ke versi terbaru…');
-  const start=Date.now();
-  const wait=()=>{if(savePending===0||Date.now()-start>1200)location.reload();else setTimeout(wait,60)};
-  setTimeout(wait,180);
- });
+ navigator.serviceWorker.addEventListener('controllerchange',checkVersion);
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   swReg=reg;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});

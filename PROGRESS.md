@@ -1,10 +1,30 @@
-# Happy Pixel · Catatan Status & Serah Terima (`v6.6`)
+# Happy Pixel · Catatan Status & Serah Terima (`v6.7.0`)
 
-**Status terkini:** **Happy Pixel v6.6** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. File `loading.js` asli tetap utuh tidak tersentuh.
+## v6.7.0 · 30 Desember 2026
+
+Status: **siap lokal (ter-commit lokal, belum di-push/deploy ke GitHub Pages)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
+
+- **Katalog, utilitas & gameplay:** Sumber katalog ada di `src/buildings.js` (106 entri: Gelombang 1 membuka 24 bangunan berdasarkan level kota, 82 entri Gelombang 2–5 terkunci sebagai teaser). Sebelas bangunan memakai gambar baru. Tutorial memakai pompa air (`pump`) dan warung (`stall`), tetap kompatibel dengan `water`/`shop` lama. Tombol **Ambil Semua** memanen koin seluruh kota (maks. 30 partikel, tanpa bisa di-rewind undo). Kabel listrik dan pipa air mengikuti jaringan jalan yang tersambung. Gedung lama mempertahankan luas petaknya (mis. `cafe` lama `1×1`, `hall` v1 `1×1`).
+- **UX bar bangunan:** Mouse wheel vertikal di bar bangunan (`#build`) langsung menggeser daftar kartu ke samping tanpa mengubah zoom kamera, dilengkapi tombol panah **`‹` / `›`** saat daftar meluap (posisi scroll dipertahankan dalam kategori yang sama).
+- **Penyimpanan & migrasi:** Format simpanan **v3** (`SAVE_VERSION = 3`) membaca dan memigrasikan **v1** dan **v2**. `DB_NAME = 'HappyPixel'`, `DB_SCHEMA = 1`, serta slot `original` dipertahankan. Setiap simpan memeriksa checksum FNV-1a dan membaca kembali data, serta menjaga salinan sebelumnya (`original.previous` / `.previous`). Gunakan profil sementara untuk uji dan jangan hapus data pemain.
+- **Pembaruan Jalur B:** `src/updates.js` (`RELEASE_CHANNEL = 'B'`, `GAME_VERSION = '6.7.0'`) memeriksa `version.json` saat dibuka, online kembali, dan tiap 10 menit (tidak di-cache SW). Mendukung `notes_special` dan sumber terpisah `HappyPixel.specialNotesURL` (opsional, saat ini `notes_special: []`). Terbitkan build terlebih dahulu, pastikan game dapat dimainkan, lalu terbitkan `version.json` yang sesuai.
+- **Hasil uji lokal (30 Desember 2026, Brave desktop + Playwright profil sementara, tanpa save pemain asli):**
+  - `node build.cjs` → **PASS** (`Happy Pixel v6.7 · 359 KiB (+ sw.js)`).
+  - `tests/release.cjs` → **PASS** (panen sentuh/off-screen/kamera, checksum v3 + `previous` + migrasi v2 + kuota + retry/pemulihan, catatan rilis Jalur B `notes_special` & `specialNotesURL`, Later, blokir reload saat simpan gagal, reload aman, offline SW, tutorial + bonus, 24 aktif + 82 terkunci + layanan + footprint lama, pemulihan saat 2 salinan terbaru rusak, ekspor/impor Pengaturan).
+  - `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, `tests/stage6-drag-build.cjs`, `tests/stage6-audio.cjs` → **PASS**.
+  - Verifikasi profil uji HTTP tambahan (`verify-b-v67.cjs`) → **PASS** (metadata `6.7.0` / Jalur `B` / `HappyPixel`, surat terjadwal `surat-natal-2026` & `surat-tahun-baru-2027` termuat lewat HTTP, scroll wheel & panah `‹` / `›` bar bangunan, migrasi real **v1 → v3** & **v2 → v3** dengan footprint lama & Pohon Natal 2026 utuh).
+- **Catatan & batasan uji:**
+  - `build.cjs` tidak lagi menyisipkan isi `surat.json` ke dalam `index.html` (dimuat lewat HTTP/HTTPS dan di-cache oleh `sw.js`). Oleh karena itu, 2 tes lama berbasis `file://` (`tests/stage6-xmas-northlock.cjs` & `tests/stage6-newyear-letters.cjs`) gagal saat dijalankan lewat `file://`, namun surat terjadwal lulus verifikasi lewat HTTP loopback.
+  - Uji layar sentuh memakai emulasi Playwright; **pengujian perangkat HP fisik** (Android Chrome / iPhone Safari) dan **deploy live Jalur B `v6.7.0`** masih terbuka.
+  - Perubahan pada GitHub Pages (`YourKhun/happy-pixel`) dan unggahan HTML5 di itch.io (`YourKhun/happy-pixel-public`) memiliki siklus rilis terpisah.
+
+## Riwayat sebelum v6.7.0
+
+**Status pada v6.6** **Happy Pixel v6.6** sudah **live dan bisa dimainkan** di GitHub Pages **`YourKhun/happy-pixel`**. File `loading.js` asli tetap utuh tidak tersentuh.
 
 | Versi | Lokasi | Status |
 | --- | --- | --- |
-| **v6.6 (terbaru)** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Pohon Natal limited kini memakai tombol **Simpan** (kebal *bulldozer*, tidak bisa hilang, bisa dipasang lagi kapan saja walau di luar musim dingin). |
+| **v6.6** | [https://yourkhun.github.io/happy-pixel/](https://yourkhun.github.io/happy-pixel/) · `index.html` & `Happy Pixel.html` | **Live di GitHub Pages** (`main`). Pohon Natal limited kini memakai tombol **Simpan** (kebal *bulldozer*, tidak bisa hilang, bisa dipasang lagi kapan saja walau di luar musim dingin). |
 | v6.5 | Riwayat Git `fd3c3fe` | Radius jangkauan & pulsa aliran listrik, air, dan utilitas di peta + info keterjangkauan di `inspect()` & `manage()`. |
 | v6.4 | Riwayat Git `20cbb2e` | Surat terjadwal otomatis (`mulai` + `isi64` anti-spoiler) dan **Event Kembang Api Tahun Baru**. |
 | v6.3 | Riwayat Git `27e048e` | Perbaikan tap iOS Safari, 3-way drag-to-build, pratinjau merah saat koin kurang, plus seluruh fitur `v6.2`. |
@@ -56,7 +76,7 @@ Seluruh **16/16 suite otomatis** lulus tanpa error:
 
 ---
 
-## Roadmap Setelah Natal
+## Roadmap lama sebelum Gelombang 1
 
 1. **Audit daftar 24 bangunan baru** (menunggu daftar lengkap dari pemilik).
 2. **Buka lahan seberang sungai** (`NORTH_BANK_LOCKED = false` di `src/model.js`).

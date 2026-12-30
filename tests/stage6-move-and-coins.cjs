@@ -163,7 +163,7 @@ async function run(){
   assert.deepEqual(costTable,{
    homeL1:35,homeL2:53,homeL3:70,
    shopL1:48,shopL2:72,shopL3:96,
-   parkL3:0,fountainL2:0,loveL1:0,xmasL1:0,hallL1:0,hiL1:450
+   parkL3:0,fountainL2:0,loveL1:0,xmasL1:0,hallL1:0,hiL1:0
   });
 
   // Check self-overlap shift preview for 2x2 Hall (-3,-2 -> -2,-2 overlaps (-2,-2),(-2,-1) with self!)
@@ -198,7 +198,7 @@ async function run(){
   await tapTile(2,1); // opens confirmation modal!
   await p.waitForTimeout(150);
   await p.screenshot({path:'work/v61-move-preview.png'});
-  assert.match(await p.locator('#dialog').textContent(),/Pindah Rumah\?/);
+  assert.match(await p.locator('#dialog').textContent(),/Pindah Rumah mungil\?/);
   assert.match(await p.locator('#dialog').textContent(),/53/);
   await tap('close'); // Cancel!
   const snapAfterCancel=await p.evaluate(()=>({money:state.money,cells:JSON.stringify(state.cells),minute:state.minute,simClock}));

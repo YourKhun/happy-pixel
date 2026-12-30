@@ -79,8 +79,8 @@ const guideSteps=[
  {title:'Jalan pertama',tools:['road'],count:1},
  {title:'Kantor Wali Kota',tools:['hall'],count:1},
  {title:'Tiga rumah',tools:['home'],count:3},
- {title:'Air dan listrik',tools:['water','power'],count:2},
- {title:'Toko roti',tools:['shop'],count:1},
+ {title:'Air dan listrik',tools:['pump','power'],count:2},
+ {title:'Warung',tools:['stall'],count:1},
  {title:'Taman warga',tools:['park'],count:1},
  {title:'Klinik',tools:['clinic'],count:1}
 ];
@@ -90,7 +90,7 @@ const tutorialModalLocked=()=>panel==='president'&&(!state.named||!!guideGoal())
 // Derive progress from connected buildings, including those built before this update.
 function guideGoal(){
  for(const [index,step] of guideSteps.entries()){
-  const have=t=>t==='road'?city.net.size:(city.count[t]||0);
+  const have=t=>t==='road'?city.net.size:(city.count[t]||0)+(t==='pump'?city.count.water||0:t==='stall'?city.count.shop||0:0);
   const progress=step.tools.length===1?have(step.tools[0]):step.tools.filter(t=>have(t)>0).length;
   if(progress<step.count){
    const tool=step.tools.find(t=>!have(t))||step.tools[0];
@@ -158,10 +158,10 @@ function guideSpeech(goal,action){
   case 'hall':return 'Jalan sudah siap! Bangunan pertamamu adalah <b>Kantor Wali Kota</b> (ukuran 2×2, <b>gratis</b>) yang tampilannya ikut naik bersama level kota. Ketuk petak kuning (hijau berarti pas), lalu pilih <b>Bangun</b>.';
   case 'home':return (goal.progress?'Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.':'Kantor Wali Kota sudah berdiri! Mari bangun <b>3 rumah</b> di tepi jalan.')+
     ' Ketuk petak kuning, lalu pilih <b>Bangun</b> untuk setiap rumah.';
-  case 'water':return goal.progress?'Listrik sudah tersedia. Bangun <b>menara air</b> agar warga mendapat air bersih.':
-    'Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>menara air</b> di tepi jalan.';
+  case 'pump':return goal.progress?'Listrik sudah tersedia. Bangun <b>pompa air</b> agar warga mendapat air bersih.':
+    'Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>pompa air</b> di tepi jalan.';
   case 'power':return 'Air sudah mengalir. Sekarang bangun <b>PLTB</b>. Kincir anginnya menghasilkan listrik untuk rumah warga.';
-  case 'shop':return 'Warga perlu pekerjaan. Buka <b>toko roti</b> di tepi jalan untuk menyediakan 15 lapangan kerja dan menambah pemasukan kota.';
+  case 'stall':return 'Warga perlu pekerjaan. Buka <b>warung</b> di tepi jalan untuk menyediakan 10 lapangan kerja dan menambah pemasukan kota.';
   case 'park':return 'Sepulang kerja, warga butuh tempat bersantai. Bangun <b>taman</b> dengan pohon sakura di dekat rumah mereka.';
   case 'clinic':return 'Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> (2×2) agar warga bisa berobat di kota sendiri.';
  }
