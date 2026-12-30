@@ -98,6 +98,7 @@ function visibleTools(arr){
  return arr.filter(n=>{
   if(n==='xmas_tree')return typeof xmasTreeVisible==='function'&&xmasTreeVisible(state);
   if(n==='hall')return activeCount(state,'hall')===0;
+  if((buildingById[n]?.wave||0)>ACTIVE_WAVE+1)return false;
   return true;
  });
 }
@@ -167,7 +168,8 @@ function choose(t){
  const items=list.length===1?'<div class="cost">'+art(t,29)+types[t][0]+(t==='road'?coins(buildCost(state,'road'))+' / ruas':'')+'</div>':
   '<div class="itemsWrap"><button type="button" class="trayNav prev" data-do="trayPrev" aria-label="Geser kiri" title="Geser kiri" hidden>‹</button><div class="items">'+list.map(card).join('')+'</div><button type="button" class="trayNav next" data-do="trayNext" aria-label="Geser kanan" title="Geser kanan" hidden>›</button></div>';
  const sz=newSize(t);
- let info=t==='road'?(navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
+ let info=isDragRoad(t)?(t!=='road'?types[t][2]+' ':'')+(navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
+  t==='future_bridge'?types[t][2]+' Ketuk petak sungai + di tepi jalan.':
   t==='clear'?'Pilih bangunan atau jalan untuk dibongkar.':
   types[t][2]+(sz>1?' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).':'')+' Ketuk petak + atau tarik bangunan ke peta.';
  $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find','Cari lahan'):'',historyList.length?btn('undo','Urungkan'):'',btn('cancel','Selesai','primary'))+'</div><div id="tip">'+info+'</div>';
@@ -303,7 +305,7 @@ function inspect(b){
  const extraRows=networkRow+(rng?row('Jangkauan '+utilityRangeMeta[b.t].label,rng.range+' petak','plus')+(rng.total?row('Bangunan terjangkau',rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
   (needsUtil?row('Aliran listrik',pIn?'Terjangkau':'Di luar jangkauan',pIn?'plus':'minus'):'')+
   (needsUtil?row('Aliran air',wIn?'Terjangkau':'Di luar jangkauan',wIn?'plus':'minus'):'');
- show(name,street?'road':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
+ show(name,b.t==='bridge'?'future_bridge':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
  (b.t==='bundaran_hi'?row('Bonus landmark','+8% bisnis (PPN &amp; PPh Badan)','plus'):'')+
  row('Akses jalan',ready?'Terhubung':'Terputus',ready?'plus':'minus')+
  (b.t==='love'?'<p>Di antara semua tempat di kota ini, kamu tetap alamat favoritku. ♡</p>':'')+

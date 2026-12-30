@@ -1,8 +1,22 @@
-# Happy Pixel · Catatan Status & Serah Terima (`v6.7.0`)
+# Happy Pixel · Catatan Status & Serah Terima (`v6.8.0`)
+
+## v6.8.0 · 30 Desember 2026
+
+Status: **siap lokal (ter-commit lokal, belum di-push/deploy ke GitHub Pages)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
+
+- **Wave 2 aktif (`src/buildings.js`, `src/wave2.js`, `src/pixel.js`, `src/props.js`, `src/icons.js`, `src/world.js`, `src/life.js`):** 27 bangunan, jalan, jembatan, layanan, dan dekorasi baru aktif (total **51 bangunan aktif**: 24 Wave 1 + 27 Wave 2) lengkap dengan sprite isometrik pixel art (sadar musim salju & glow malam) dan ikon auto-crop.
+- **Jalan, jembatan & seberang sungai (`src/model.js`, `src/storage.js`, `src/play.js`, `src/touch.js`, `src/audio.js`):** 5 tipe jalan/jembatan Wave 2 tergabung ke jaringan utilitas (`isRoad` / `isDragRoad` / `isBridge`), **`future_bridge`** dapat dipasang/dibongkar di petak sungai (`y === -4` / `-5`), dan **lahan seberang sungai (`y <= -6`) terbuka otomatis di Level 3** (papan kunci tersembunyi otomatis di Lv. 3+).
+- **Menu bangun lebih rapi (`src/game.js`):** `#build` hanya menampilkan item aktif (`wave <= 2`) + **16 teaser Wave 3** (Wave 4–5 tetap terkunci di `lockedTeasers`, total 55 terkunci).
+- **Misi 11–15 (`src/model.js`):** 5 misi baru hingga target **1.200 warga** (`serviceBonus` mencakup `future_post_office` dan `future_parking_lot`, maks. `6`). `SAVE_VERSION = 3` tetap kompatibel dengan save v1/v2/v3.
+- **Hasil uji lokal (30 Desember 2026, Brave desktop + Playwright profil sementara, tanpa save pemain asli):**
+  - `node build.cjs` → **PASS** (`Happy Pixel v6.8 · 394 KiB (+ sw.js)`).
+  - `tests/release.cjs`, `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, `tests/stage6-drag-build.cjs`, `tests/stage6-audio.cjs` → **PASS**.
+  - Verifikasi HTTP loopback (`verify-wave2.cjs` di scratch) → **PASS** (metadata `6.8.0` / Jalur `B` / `HappyPixel`, surat terjadwal termuat lewat HTTP, migrasi real **v1 → v3** & **v2 → v3** dengan jembatan lama & baru utuh, 15 misi, 27 Wave 2 aktif, 55 terkunci).
+- **Batasan uji:** **perangkat HP fisik** dan **deploy live Jalur B `v6.8.0`** belum diuji (menunggu persetujuan push).
 
 ## v6.7.0 · 30 Desember 2026
 
-Status: **siap lokal (ter-commit lokal, belum di-push/deploy ke GitHub Pages)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
+Status: **sudah di-push ke GitHub Pages (`6f35170`)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
 
 - **Katalog, utilitas & gameplay:** Sumber katalog ada di `src/buildings.js` (106 entri: Gelombang 1 membuka 24 bangunan berdasarkan level kota, 82 entri Gelombang 2–5 terkunci sebagai teaser). Sebelas bangunan memakai gambar baru. Tutorial memakai pompa air (`pump`) dan warung (`stall`), tetap kompatibel dengan `water`/`shop` lama. Tombol **Ambil Semua** memanen koin seluruh kota (maks. 30 partikel, tanpa bisa di-rewind undo). Kabel listrik dan pipa air mengikuti jaringan jalan yang tersambung. Gedung lama mempertahankan luas petaknya (mis. `cafe` lama `1×1`, `hall` v1 `1×1`).
 - **UX bar bangunan:** Mouse wheel vertikal di bar bangunan (`#build`) langsung menggeser daftar kartu ke samping tanpa mengubah zoom kamera, dilengkapi tombol panah **`‹` / `›`** saat daftar meluap (posisi scroll dipertahankan dalam kategori yang sama).
