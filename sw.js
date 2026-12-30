@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='happy-pixel-v6.8';
+const CACHE='happy-pixel-v6.8.1';
 const ASSETS=[
  './',
  './index.html',

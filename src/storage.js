@@ -94,8 +94,16 @@ function readSlot(which=slot){
 }
 // Keep the existing DB, slot and pending key, including saves from older builds.
 const hasCity = s => !!(s && (s.named || Object.keys(s.cells || {}).length || s.tutorial === 'done'));
-let canWriteIDB=false,canWriteMirror=false,savedInMirror=false;
+let canWriteIDB=false,canWriteMirror=false,savedInMirror=false,storagePersisted=null,isBraveBrowser=false;
 const embeddedGame=()=>window.self!==window.top;
+async function requestPersistentStorage(){
+ try{if(typeof navigator.brave?.isBrave==='function')isBraveBrowser=await navigator.brave.isBrave()}catch{}
+ try{
+  if(!navigator.storage?.persisted)return;
+  storagePersisted=await navigator.storage.persisted();
+  if(!storagePersisted&&navigator.storage.persist)storagePersisted=await navigator.storage.persist();
+ }catch{}
+}
 function saveStatus(){
  const t=typeof tr==='function'?tr:(en=>en);
  if(storageBlocked)return t('Cannot read the previous save. Writes paused.','Simpanan lama tidak terbaca. Penulisan dijeda.');
@@ -123,6 +131,23 @@ function decodeCity(raw){
  const {checksum,...data}=raw;
  if(checksum!==checksumOf(JSON.stringify(data)))throw Error('Checksum');
  return validate({...data,claimed:data.claimed.ids,christmasTree:data.claimed.christmasTree});
+}
+function encodeSaveCode(s=state){
+ const bytes=new TextEncoder().encode(encodeCity(s));
+ let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+ return 'HP3:'+btoa(bin).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function decodeSaveCode(code){
+ const raw=String(code||'').trim();
+ if(!raw)throw Error('Empty');
+ if(raw.startsWith('{'))return decodeCity(JSON.parse(raw));
+ const body=raw.startsWith('HP3:')?raw.slice(4):raw;
+ if(!/^[\w-]+$/.test(body)||body.length>650000)throw Error('Invalid');
+ const b64=body.replaceAll('-','+').replaceAll('_','/');
+ const pad=b64+'='.repeat((4-b64.length%4)%4);
+ const bin=atob(pad);
+ const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ return decodeCity(JSON.parse(new TextDecoder().decode(bytes)));
 }
 function refreshStatus(){
  if($('saveStatus'))$('saveStatus').textContent=saveStatus();
@@ -260,6 +285,7 @@ async function loadState(){
  city=calculate(state);loaded=true;
  if(usable&&state.lastPlayedAt&&typeof applyOfflineEarnings==='function')applyOfflineEarnings(state.lastPlayedAt);
  if(usable&&!storageBlocked)await save();
+ if(!storageBlocked)requestPersistentStorage();
  refreshStatus();
  return !!best&&best.source==='legacy';
 }

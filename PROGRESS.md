@@ -1,8 +1,15 @@
-# Happy Pixel · Catatan Status & Serah Terima (`v6.8.0`)
+# Happy Pixel · Catatan Status & Serah Terima (`v6.8.1`)
+
+## v6.8.1 · 30 Desember 2026
+
+Status: **siap lokal (ter-commit lokal, belum di-push/deploy ke GitHub Pages)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
+
+- **Perlindungan simpanan & kode save (`src/storage.js`, `src/game.js`, `src/play.js`):** menambahkan **Salin/Tempel Kode Save (`HP3:`)** di Pengaturan (mendukung non-ASCII/emoji, checksum v3) serta permintaan `navigator.storage.persist()` non-blocking saat startup.
+- **Hasil uji lokal:** `node build.cjs` (`397 KiB + sw.js`), `tests/release.cjs` (termasuk uji round-trip kode save `HP3:`), `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, `tests/stage6-drag-build.cjs`, `tests/stage6-audio.cjs` → **PASS**.
 
 ## v6.8.0 · 30 Desember 2026
 
-Status: **siap lokal (ter-commit lokal, belum di-push/deploy ke GitHub Pages)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
+Status: **sudah di-push ke GitHub Pages (`f9b4cc7`)**. File `loading.js` dan `surat.json` asli tetap utuh tidak diubah.
 
 - **Wave 2 aktif (`src/buildings.js`, `src/wave2.js`, `src/pixel.js`, `src/props.js`, `src/icons.js`, `src/world.js`, `src/life.js`):** 27 bangunan, jalan, jembatan, layanan, dan dekorasi baru aktif (total **51 bangunan aktif**: 24 Wave 1 + 27 Wave 2) lengkap dengan sprite isometrik pixel art (sadar musim salju & glow malam) dan ikon auto-crop.
 - **Jalan, jembatan & seberang sungai (`src/model.js`, `src/storage.js`, `src/play.js`, `src/touch.js`, `src/audio.js`):** 5 tipe jalan/jembatan Wave 2 tergabung ke jaringan utilitas (`isRoad` / `isDragRoad` / `isBridge`), **`future_bridge`** dapat dipasang/dibongkar di petak sungai (`y === -4` / `-5`), dan **lahan seberang sungai (`y <= -6`) terbuka otomatis di Level 3** (papan kunci tersembunyi otomatis di Lv. 3+).

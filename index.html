@@ -4916,6 +4916,7 @@ function settings(){
  (typeof weatherFx==='boolean'?btn('weatherFx','Efek salju & lampu: '+(weatherFx?'Aktif':'Hemat baterai'),'wide'):'')+
  btn('help','Cara main','wide')+
  actions(btn('download','Unduh progres'),btn('import','Muat progres'))+
+ actions(btn('copyCode','Salin kode save'),btn('pasteCode','Tempel kode save'))+
  (legacyCity?btn('legacy','Muat salinan kota lama','wide'):''))
 }
 function personal(){
@@ -4936,7 +4937,7 @@ function personalize(){
 </script>
 <script>
 'use strict';
-const APP_VERSION='v6.8';
+const APP_VERSION='v6.8.1';
 const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
@@ -5342,8 +5343,16 @@ function readSlot(which=slot){
 }
 // Keep the existing DB, slot and pending key, including saves from older builds.
 const hasCity = s => !!(s && (s.named || Object.keys(s.cells || {}).length || s.tutorial === 'done'));
-let canWriteIDB=false,canWriteMirror=false,savedInMirror=false;
+let canWriteIDB=false,canWriteMirror=false,savedInMirror=false,storagePersisted=null,isBraveBrowser=false;
 const embeddedGame=()=>window.self!==window.top;
+async function requestPersistentStorage(){
+ try{if(typeof navigator.brave?.isBrave==='function')isBraveBrowser=await navigator.brave.isBrave()}catch{}
+ try{
+  if(!navigator.storage?.persisted)return;
+  storagePersisted=await navigator.storage.persisted();
+  if(!storagePersisted&&navigator.storage.persist)storagePersisted=await navigator.storage.persist();
+ }catch{}
+}
 function saveStatus(){
  const t=typeof tr==='function'?tr:(en=>en);
  if(storageBlocked)return t('Cannot read the previous save. Writes paused.','Simpanan lama tidak terbaca. Penulisan dijeda.');
@@ -5371,6 +5380,23 @@ function decodeCity(raw){
  const {checksum,...data}=raw;
  if(checksum!==checksumOf(JSON.stringify(data)))throw Error('Checksum');
  return validate({...data,claimed:data.claimed.ids,christmasTree:data.claimed.christmasTree});
+}
+function encodeSaveCode(s=state){
+ const bytes=new TextEncoder().encode(encodeCity(s));
+ let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+ return 'HP3:'+btoa(bin).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function decodeSaveCode(code){
+ const raw=String(code||'').trim();
+ if(!raw)throw Error('Empty');
+ if(raw.startsWith('{'))return decodeCity(JSON.parse(raw));
+ const body=raw.startsWith('HP3:')?raw.slice(4):raw;
+ if(!/^[\w-]+$/.test(body)||body.length>650000)throw Error('Invalid');
+ const b64=body.replaceAll('-','+').replaceAll('_','/');
+ const pad=b64+'='.repeat((4-b64.length%4)%4);
+ const bin=atob(pad);
+ const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ return decodeCity(JSON.parse(new TextDecoder().decode(bytes)));
 }
 function refreshStatus(){
  if($('saveStatus'))$('saveStatus').textContent=saveStatus();
@@ -5508,6 +5534,7 @@ async function loadState(){
  city=calculate(state);loaded=true;
  if(usable&&state.lastPlayedAt&&typeof applyOfflineEarnings==='function')applyOfflineEarnings(state.lastPlayedAt);
  if(usable&&!storageBlocked)await save();
+ if(!storageBlocked)requestPersistentStorage();
  refreshStatus();
  return !!best&&best.source==='legacy';
 }
@@ -5536,7 +5563,7 @@ function installAutosave(){
 </script>
 <script>
 'use strict';
-const GAME_VERSION='6.8.0';
+const GAME_VERSION='6.8.1';
 const RELEASE_CHANNEL='B';
 const seenVersionKey=DB_NAME+'.seenVersion';
 let existingCityAtLaunch=false,notesShown=false;
@@ -5984,6 +6011,41 @@ function handle(action){
   case 'audio':toggleSound();settings();break;
   case 'download':sfx('tap');save();download('Happy-Pixel-hari-'+state.day+'.json',encodeCity(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
+  case 'copyCode':{
+   sfx('tap');save();
+   let code='';
+   try{code=encodeSaveCode(state)}catch{toast('Gagal membuat kode save');break}
+   show('Salin kode save','manage',
+    '<p>Simpan kode ini di tempat aman atau tempel di browser/perangkat lain untuk memulihkan kotamu.</p>'+
+    '<textarea id="saveCodeOut" readonly rows="5">'+esc(code)+'</textarea>'+
+    actions(btn('selectCopyCode','Pilih & salin','primary'),btn('close','Tutup')));
+   const ta=$('saveCodeOut');
+   if(ta){ta.focus();ta.select();}
+   navigator.clipboard?.writeText?.(code).then(()=>toast('Kode save disalin!')).catch(()=>toast('Pilih & salin kode di bawah'));
+   break;
+  }
+  case 'selectCopyCode':{
+   const ta=$('saveCodeOut');
+   if(!ta)break;
+   ta.focus();ta.select();
+   const done=()=>toast('Kode save disalin!');
+   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(ta.value).then(done).catch(()=>{try{document.execCommand('copy');done()}catch{toast('Tekan Ctrl+C untuk menyalin')}});
+   else{try{document.execCommand('copy');done()}catch{toast('Tekan Ctrl+C untuk menyalin')}}
+   break;
+  }
+  case 'pasteCode':
+   sfx('tap');show('Tempel kode save','manage',
+    '<p>Tempel kode save HP3: (atau cadangan JSON) di bawah untuk memulihkan kotamu.</p>'+
+    '<textarea id="saveCodeIn" rows="5" placeholder="HP3:..."></textarea>'+
+    actions(btn('close','Batal'),btn('confirmPasteCode','Muat kota','primary')));
+   $('saveCodeIn')?.focus();break;
+  case 'confirmPasteCode':{
+   try{
+    const data=decodeSaveCode($('saveCodeIn')?.value);
+    confirmLoad(data);
+   }catch{sfx('error');toast('Kode save tidak valid')}
+   break;
+  }
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
    sfx('tap');show('Cara main','quest','<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi untuk membuka Taman Cinta.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>'+actions(btn('close','Mengerti','primary')));break;

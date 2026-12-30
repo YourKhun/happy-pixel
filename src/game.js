@@ -326,6 +326,7 @@ function settings(){
  (typeof weatherFx==='boolean'?btn('weatherFx','Efek salju & lampu: '+(weatherFx?'Aktif':'Hemat baterai'),'wide'):'')+
  btn('help','Cara main','wide')+
  actions(btn('download','Unduh progres'),btn('import','Muat progres'))+
+ actions(btn('copyCode','Salin kode save'),btn('pasteCode','Tempel kode save'))+
  (legacyCity?btn('legacy','Muat salinan kota lama','wide'):''))
 }
 function personal(){

@@ -281,6 +281,41 @@ function handle(action){
   case 'audio':toggleSound();settings();break;
   case 'download':sfx('tap');save();download('Happy-Pixel-hari-'+state.day+'.json',encodeCity(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
+  case 'copyCode':{
+   sfx('tap');save();
+   let code='';
+   try{code=encodeSaveCode(state)}catch{toast('Gagal membuat kode save');break}
+   show('Salin kode save','manage',
+    '<p>Simpan kode ini di tempat aman atau tempel di browser/perangkat lain untuk memulihkan kotamu.</p>'+
+    '<textarea id="saveCodeOut" readonly rows="5">'+esc(code)+'</textarea>'+
+    actions(btn('selectCopyCode','Pilih & salin','primary'),btn('close','Tutup')));
+   const ta=$('saveCodeOut');
+   if(ta){ta.focus();ta.select();}
+   navigator.clipboard?.writeText?.(code).then(()=>toast('Kode save disalin!')).catch(()=>toast('Pilih & salin kode di bawah'));
+   break;
+  }
+  case 'selectCopyCode':{
+   const ta=$('saveCodeOut');
+   if(!ta)break;
+   ta.focus();ta.select();
+   const done=()=>toast('Kode save disalin!');
+   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(ta.value).then(done).catch(()=>{try{document.execCommand('copy');done()}catch{toast('Tekan Ctrl+C untuk menyalin')}});
+   else{try{document.execCommand('copy');done()}catch{toast('Tekan Ctrl+C untuk menyalin')}}
+   break;
+  }
+  case 'pasteCode':
+   sfx('tap');show('Tempel kode save','manage',
+    '<p>Tempel kode save HP3: (atau cadangan JSON) di bawah untuk memulihkan kotamu.</p>'+
+    '<textarea id="saveCodeIn" rows="5" placeholder="HP3:..."></textarea>'+
+    actions(btn('close','Batal'),btn('confirmPasteCode','Muat kota','primary')));
+   $('saveCodeIn')?.focus();break;
+  case 'confirmPasteCode':{
+   try{
+    const data=decodeSaveCode($('saveCodeIn')?.value);
+    confirmLoad(data);
+   }catch{sfx('error');toast('Kode save tidak valid')}
+   break;
+  }
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
    sfx('tap');show('Cara main','quest','<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi untuk membuka Taman Cinta.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>'+actions(btn('close','Mengerti','primary')));break;
