@@ -8,7 +8,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {pathToFileURL}=require('node:url');
+const {openTestGame}=require('./loopback.cjs');
 
 fs.mkdirSync('work',{recursive:true});
 
@@ -33,7 +33,7 @@ async function run(){
   },[i,j]);
   const touch=(type,x,y,id=1)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{id,x,y}]});
 
-  await p.goto(pathToFileURL('index.html').href);
+  await openTestGame(p);
   await waitReady(p);
 
   await p.evaluate(()=>{
