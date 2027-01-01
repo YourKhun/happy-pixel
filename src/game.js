@@ -192,7 +192,7 @@ function choose(t){
 function openMission(){
  const q=objective(state,city);
  if(!q){show('Kota impian','quest','<h3>Semua misi selesai!</h3><p>Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang kita butuhkan.</p><p class="note">Kalau nanti kita lupa jalan pulang, kita ketemu di Taman Cinta, ya? ♡</p><p>Kamu bisa terus membangun dan merawat kota ini.</p>'+actions(btn('mail','Buka surat','primary'),btn('close','Lanjut main')));return}
- show('Misi Wali Kota','quest','<small>MISI '+(state.quest+1)+' DARI '+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row('Hadiah',coins(q.reward))+row('Pengalaman','+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?'Ambil hadiah':q.tool==='road'&&!city.net.size?'Buat jalan':q.tool?'Mulai bangun':state.quest===4?'Pilih bangunan':'Kelola kota','primary')));
+ show('Misi Wali Kota','quest','<small>MISI '+(state.quest+1)+' DARI '+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row('Hadiah',coins(q.reward))+row('Pengalaman','+'+q.xp+' XP')+actions(btn(q.ready?'claim':'go',q.ready?'Ambil hadiah':q.tool==='road'&&!city.net.size?'Buat jalan':q.tool?'Mulai bangun':state.quest===4?'Pilih bangunan':'Kelola kota','primary')));
 }
 function openHappiness(){
  const m=city,s=state,face=happyFace(s,m);
@@ -236,7 +236,8 @@ function manage(){
  '<p><b>PBB-P2:</b> Pajak Bumi &amp; Bangunan daerah yang masuk ke Pendapatan Asli Daerah (PAD).</p>'+
  '<p><b>Surplus / Defisit:</b> pajak dan pendapatan area dikurangi biaya perawatan serta kebijakan setiap hari.</p></details>'+
  check('bus','Bus gratis (95 koin/hari)',s.bus)+check('festival','Festival kota (140 koin/hari)',s.festival)+
- '<div id="preview"></div>'+actions(btn('apply','Terapkan','primary'),btn('close','Tutup'))+
+ '<small>'+tr('Above 9% income, 11% business or 2% property tax, each increase earns less and lowers happiness.','Di atas 9% pajak warga, 11% bisnis, atau 2% bangunan, setiap kenaikan memberi tambahan yang makin kecil dan menurunkan kepuasan.')+'</small>'+
+  '<div id="preview"></div>'+actions(btn('apply','Terapkan','primary'),btn('close','Tutup'))+
  '<h3>Layanan kota</h3>'+row('Warga / hunian',fmt(s.pop)+' / '+fmt(m.beds))+row('Lowongan kerja',fmt(m.jobs))+
  [['Listrik',m.use,m.power],['Air',m.use,m.water],['Kesehatan',s.pop,m.health],['Pendidikan',s.pop,m.edu],['Ruang hijau',s.pop,m.green]].map(([n,v,c])=>row(n,fmt(v)+' / '+fmt(c),v>c?'minus':'plus')).join('')+
  '<p>'+(warnings.join(' ')||'Semua kebutuhan warga terpenuhi.')+'</p>'+(s.money<350&&s.grants!==s.day?btn('grant','Minta dana darurat +500','wide'):'')+
@@ -261,14 +262,18 @@ function preview(){
   row('Surplus / Defisit harian',cash(m.netIncome),m.netIncome<0?'minus':'plus')+
   row('Koin ketuk / jam game','+'+fmt(m.tapPerHour||0),'plus')+
   row('Koin offline / menit',rateText+' · maks. 8 jam',rate>0?'plus':'');
- $('preview').innerHTML=row('Perkiraan kebahagiaan',m.happy+'%')+row('Perkiraan penduduk',fmt(m.target))+areaSummary(m);
+ const change=m.netIncome-city.netIncome;
+ const difference=(change>0?'+':change<0?'−':'')+fmt(Math.abs(change));
+ $('preview').innerHTML=row(tr('Daily balance change','Perubahan saldo harian'),difference,change<0?'minus':change>0?'plus':'')+
+  row('Perkiraan kebahagiaan',m.happy+'%')+row('Perkiraan penduduk',fmt(m.target))+areaSummary(m);
 }
 function areaSummary(m){
  const a=m.areas;
  return row(tr('Area happiness','Kepuasan area'),'+'+a.mood+' / 6')+
   row(tr('Jobs from transport','Lowongan dari transportasi'),'+'+fmt(a.jobs))+
   row(tr('Education in reach / capacity','Pendidikan terjangkau / kapasitas'),fmt(m.edu)+' / '+fmt(m.eduCapacity))+
-  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP');
+  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP')+
+  row(tr('XP to level ','XP menuju level ')+(m.level+1),fmt(100-state.xp%100)+' XP');
 }
 function areaDetails(b){
  const id=key(b.x,b.y),areas=city.areas,source=areas.providers.get(id);
